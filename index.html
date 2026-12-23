@@ -163,6 +163,39 @@ details.add summary::after{flex:none}
 .paper .pn{font-size:.9rem;color:#333}
 .paper .sig{margin-top:44px;text-align:right}
 .paper .sg{margin-top:34px;border-top:1px solid #111;display:inline-block;padding-top:4px;min-width:200px;text-align:center;font-size:.9rem}
+.lay{display:flex;gap:6px;max-width:640px;margin:0 auto 12px;flex-wrap:wrap;align-items:center}
+.lay b{font-size:.95rem;color:#223;margin-right:4px}
+.paper .kv{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:3px 14px;margin:10px 0;font-size:.95rem}
+.paper .kv span:nth-child(odd){color:#555}
+.paper.l-compact{font-size:15px;padding:16px 18px;line-height:1.4}
+.l-compact .ch{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:8px}
+.l-compact .ch>div:first-child{flex:1;min-width:0}
+.l-compact .ch h2{text-align:left;font-size:1.15rem;margin:0}
+.l-compact .ch .pl{text-align:left;font-size:.8rem}
+.l-compact .cn{text-align:right;font-size:.85rem;max-width:45%}
+.l-compact .big{font-size:1.15rem;margin:6px 0}
+.l-compact .sig{margin-top:22px}.l-compact .sg{margin-top:20px}
+.paper.l-modern{padding:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;overflow:hidden}
+.l-modern .mh{background:#17365d;color:#fff;padding:18px 22px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.l-modern .mh>div:first-child{flex:1;min-width:0}
+.l-modern .mh h2{color:#fff;text-align:left;font-size:1.25rem;margin:0 0 4px}
+.l-modern .mh .pl{text-align:left;color:#d6e2f2}
+.l-modern .mt{font-weight:700;letter-spacing:.15em;font-size:.95rem;color:#fff}
+.l-modern .mb{padding:16px 22px 22px}
+.l-modern .amtbox{background:#eaf1f9;border-left:5px solid #17365d;padding:12px 14px;margin:12px 0;display:flex;flex-direction:column;gap:2px}
+.l-modern .amtbox span{font-size:.85rem;color:#445}
+.l-modern .amtbox b{font-size:1.8rem;color:#17365d}
+.l-modern .amtbox em{font-size:.85rem;color:#334}
+.l-modern .pg{border:0;margin:12px 0}
+.l-modern .pr{border-top:0}
+.l-modern .pr:nth-child(even){background:#f3f6fa}
+@page{size:A4;margin:14mm}
+@media print{.paper.l-modern .mh,.paper.l-modern .amtbox,.paper.l-modern .pr{-webkit-print-color-adjust:exact;print-color-adjust:exact}.paper.l-compact{padding:0}.lay{display:none}}
+.dr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.dr:first-child{border-top:0}
+.dr .dw{font-weight:600;overflow-wrap:anywhere}
+.dr .dm{grid-column:1/-1;color:var(--mute);font-size:.9rem}
+.acts2{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
 @media print{body>*:not(#rcpt){display:none!important}#rcpt{position:static;background:#fff;padding:0;overflow:visible}#rcpt .bar{display:none}.paper{border:0;max-width:none;padding:0}}
 </style>
 </head>
@@ -286,12 +319,23 @@ details.add summary::after{flex:none}
           <label>Amount received now (&#8377;)<input name="received" id="rr" type="number" min="1" step="any" required inputmode="decimal"></label>
           <div class="stats" id="rchips" style="grid-column:1/-1"></div>
           <label>Received via<select name="mode"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Cheque</option></select></label>
+          <label>Payment reference (UPI ref, cheque no., optional)<input name="ref" autocomplete="off"></label>
           <label>Date received<input name="date" type="date" required></label>
           <label>Note<input name="note" placeholder="Optional"></label>
           <button class="btn" type="submit">Save and show receipt</button>
         </form><datalist id="clients"></datalist>
       </details>
       <div id="rclist"></div>
+    </div>
+    <div id="bday" class="sec" hidden>
+      <div class="panel">
+        <label>Period<select id="dper"><option value="fy">This financial year</option><option value="month">This month</option><option value="last">Last month</option><option value="lfy">Last financial year</option><option value="all">All time</option></select></label>
+        <label>Show<select id="dsec"><option value="all">Rentals and business</option><option value="Rental">Rental properties only</option><option value="Business">Real estate business only</option></select></label>
+        <label>Type<select id="ddir"><option value="all">Money in and money out</option><option value="in">Money in only</option><option value="out">Money out only</option></select></label>
+      </div>
+      <div class="tiles" id="dtiles"></div>
+      <div class="acts2" id="dacts"></div>
+      <div class="panel" id="dlist"></div>
     </div>
     <div id="bbooks" class="sec" hidden>
       <label>Period<select id="bper"><option value="fy">This financial year</option><option value="month">This month</option><option value="last">Last month</option><option value="lfy">Last financial year</option><option value="all">All time</option></select></label>
@@ -686,7 +730,7 @@ $("back").addEventListener("click",()=>{if(edit){edit=null;render()}else choose(
 $("fab").addEventListener("click",()=>{edit="add";window.scrollTo(0,0);render()});
 $("q").addEventListener("input",renderHome);
 /* ---------- real estate business: brokerage receipts and books ---------- */
-let bsec="rec",bper="fy",follow=null,rcId=null,rTouched=false,rgTouched=false,lastRec=null,pBuilt=null,rcBuilt="";
+let bsec="rec",bper="fy",dper="fy",dsec="all",ddir="all",rcLayout=(()=>{try{return localStorage.getItem("rcLayout")}catch(e){return null}})()||"classic",follow=null,rcId=null,rTouched=false,rgTouched=false,lastRec=null,pBuilt=null,rcBuilt="";
 const FYLBL=d=>{const y=+d.slice(0,4),f=+d.slice(5,7)>=4?y:y-1;return String(f).slice(2)+"-"+String(f+1).slice(2)};
 const r2=n=>Math.round((Number(n)||0)*100)/100;
 function rangeFor(p){
@@ -721,13 +765,13 @@ function dealMap(){const m={};RC().slice().sort(byDate).forEach(r=>{const k=r.de
 const dealBal=a=>r2(a[a.length-1].total-S(a,"received"));
 
 function renderBiz(){
-  $("bseg").replaceChildren(...[["rec","Receipts"],["books","Books"]].map(([k,t])=>h("button",{class:"tab","aria-pressed":bsec===k,onclick:()=>{bsec=k;render()}},t)));
-  $("brec").hidden=bsec!=="rec";$("bbooks").hidden=bsec!=="books";
+  $("bseg").replaceChildren(...[["rec","Receipts"],["day","Day book"],["books","Books"]].map(([k,t])=>h("button",{class:"tab","aria-pressed":bsec===k,onclick:()=>{bsec=k;render()}},t)));
+  $("brec").hidden=bsec!=="rec";$("bday").hidden=bsec!=="day";$("bbooks").hidden=bsec!=="books";
   const dl=dealMap();let pend=0;
   Object.values(dl).forEach(a=>{pend+=Math.max(0,dealBal(a))});
   pend=r2(pend);
   $("total").textContent="Pending "+money(pend);
-  if(bsec==="rec")renderReceipts(dl,pend);else renderBooks(pend);
+  if(bsec==="rec")renderReceipts(dl,pend);else if(bsec==="day")renderDay();else renderBooks(pend);
 }
 function rcCalc(){
   const b=r2($("rb").value),rate=Number($("rg").value)||0,gst=r2(b*rate/100),total=r2(b+gst);
@@ -759,7 +803,7 @@ function startFollow(r,bal){
   f.client.value=r.client;f.phone.value=r.phone||"";f.prop.value=r.prop;f.kind.value=r.kind||"Sale";
   f.dealValue.value=r.dealValue||"";f.pct.value=r.pct||"";f.brokerage.value=r.brokerage;
   $("rg").value=String(r.gstRate||0);rgTouched=true;
-  f.received.value=bal;f.date.value=today();rTouched=true;
+  f.received.value=bal;f.ref.value="";f.date.value=today();rTouched=true;
   setFollowBanner("Receiving the balance of "+money(bal)+" for "+r.client+" (earlier receipt "+r.no+").");
   $("rcd").open=true;rcSync();
   try{$("rcd").scrollIntoView({behavior:"smooth"})}catch(e){}
@@ -794,41 +838,165 @@ function renderReceipts(dl,pend){
 function rcptText(r,bal,P){
   return (P.name||"Brokerage receipt")+"\nReceipt "+r.no+" dated "+fmtD(r.date)+"\nReceived "+money(r.received)+" from "+r.client+" by "+(r.mode||"Cash")+" towards brokerage for "+r.prop+".\n"+(bal>0.009?"Balance pending: "+money(bal):"Brokerage fully received.")+"\nThank you."+(P.phone?"\n"+fmtPhone(P.phone):"");
 }
+const LAYOUTS=[["classic","Classic"],["compact","Compact"],["modern","Modern"]];
+function rcptData(r){
+  const P=PRO(),a=RC().filter(x=>(x.dealId||x.id)===(r.dealId||r.id)).sort(byDate);
+  const idx=a.findIndex(x=>x.id===r.id),before=S(a.slice(0,Math.max(0,idx)),"received"),bal=r2(r.total-before-r.received);
+  const lines=[P.address,P.phone?"Phone: "+fmtPhone(P.phone):"",P.rera?"RERA No.: "+P.rera:"",P.gstin?"GSTIN: "+P.gstin:""].filter(Boolean);
+  const kind=(r.kind||"Sale").toLowerCase(),via=(r.mode||"Cash")+(r.ref?" (Ref: "+r.ref+")":""),words=inWords(r.received);
+  const rows=[];
+  if(r.dealValue)rows.push(["Deal value",money(r.dealValue)]);
+  rows.push(["Brokerage"+(r.pct?" ("+r.pct+"%)":""),money(r.brokerage)]);
+  if(r.gstRate)rows.push(["GST @ "+r.gstRate+"%",money(r2(r.total-r.brokerage))]);
+  rows.push(["Total brokerage",money(r.total),1]);
+  if(before>0.009)rows.push(["Received earlier",money(before)]);
+  rows.push(["Received now",money(r.received),1]);
+  rows.push(["Balance pending",bal>0.009?money(bal):"Nil",1]);
+  const segs=[["Received with thanks from "],[r.client,1],[r.phone?" ("+fmtPhone(r.phone)+")":""],[", a sum of "],[money(r.received),1],[" ("+words+") by "+(r.mode||"Cash").toLowerCase()+(r.ref?" (Ref: "+r.ref+")":"")+", towards brokerage for the "+kind+" of "+r.prop+"."]];
+  const kv=[["Received from",r.client+(r.phone?" ("+fmtPhone(r.phone)+")":"")],["Towards","Brokerage for "+kind+" of "+r.prop],["Paid via",via]];
+  return {P,r,before,bal,lines,rows,segs,kv,words,via,kind,name:P.name||"Your business name",sigName:P.name||"",note:r.note?"Note: "+r.note:""};
+}
+function rcptPaper(d,lay){
+  const {r}=d,pl=t=>h("div",{class:"pl"},t);
+  const row=x=>h("div",{class:"pr"+(x[2]?" ps":"")},h("span",{},x[0]),h("span",{},x[1]));
+  const sig=h("div",{class:"sig"},h("div",{},"For "+d.sigName),h("div",{class:"sg"},"Authorised signatory"));
+  const note=d.note?h("p",{class:"pn"},d.note):null;
+  const kv=h("div",{class:"kv"},...d.kv.flatMap(x=>[h("span",{},x[0]),h("span",{},x[1])]));
+  if(lay==="compact")return h("div",{class:"paper l-compact"},
+    h("div",{class:"ch"},h("div",{},h("h2",{},d.name),...d.lines.map(pl)),h("div",{class:"cn"},h("b",{},"RECEIPT"),h("div",{},r.no),h("div",{},fmtD(r.date)))),
+    kv,h("div",{class:"big"},"Received ",h("b",{},money(r.received))),h("div",{class:"pl",style:"text-align:left;margin-bottom:8px"},d.words),
+    h("div",{class:"pg"},...d.rows.map(row)),note,sig);
+  if(lay==="modern")return h("div",{class:"paper l-modern"},
+    h("div",{class:"mh"},h("div",{},h("h2",{},d.name),...d.lines.map(pl)),h("div",{class:"mt"},"RECEIPT")),
+    h("div",{class:"mb"},h("div",{class:"pm"},h("span",{},"Receipt no.: "+r.no),h("span",{},"Date: "+fmtD(r.date))),
+      h("div",{class:"amtbox"},h("span",{},"Amount received"),h("b",{},money(r.received)),h("em",{},d.words)),
+      kv,h("div",{class:"pg"},...d.rows.map(row)),note,sig));
+  return h("div",{class:"paper"},
+    h("h2",{},d.name),...d.lines.map(pl),
+    h("div",{class:"pt"},"Brokerage receipt"),
+    h("div",{class:"pm"},h("span",{},"Receipt no.: "+r.no),h("span",{},"Date: "+fmtD(r.date))),
+    h("p",{},...d.segs.map(s=>s[1]?h("b",{},s[0]):s[0])),
+    h("div",{class:"pg"},...d.rows.map(row)),note,sig);
+}
+/* ---- minimal Word (.docx) writer: raw WordprocessingML in a stored ZIP ---- */
+const X=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const wRun=(t,o={})=>'<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>'+(o.b?"<w:b/>":"")+(o.c?'<w:color w:val="'+o.c+'"/>':"")+'<w:sz w:val="'+Math.round((o.sz||11)*2)+'"/><w:szCs w:val="'+Math.round((o.sz||11)*2)+'"/></w:rPr><w:t xml:space="preserve">'+X(t)+"</w:t></w:r>";
+const wPar=(runs,o={})=>"<w:p><w:pPr>"+(o.bd?"<w:pBdr>"+o.bd+"</w:pBdr>":"")+'<w:spacing w:before="'+(o.bf||0)+'" w:after="'+(o.af==null?80:o.af)+'"/>'+(o.jc?'<w:jc w:val="'+o.jc+'"/>':"")+"</w:pPr>"+runs+"</w:p>";
+const wBd=(sides,sz,col)=>sides.map(s=>"<w:"+s+' w:val="single" w:sz="'+sz+'" w:space="'+(s==="top"||s==="bottom"?4:0)+'" w:color="'+col+'"/>').join("");
+const wCell=(w,inner,o={})=>'<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(o.bd?"<w:tcBorders>"+o.bd+"</w:tcBorders>":"")+(o.shd?'<w:shd w:val="clear" w:color="auto" w:fill="'+o.shd+'"/>':"")+(o.va?'<w:vAlign w:val="'+o.va+'"/>':"")+"</w:tcPr>"+inner+"</w:tc>";
+const wTbl=(grid,rows,bd)=>"<w:tbl><w:tblPr>"+'<w:tblW w:w="'+grid.reduce((a,b)=>a+b,0)+'" w:type="dxa"/>'+(bd?"<w:tblBorders>"+bd+"</w:tblBorders>":"")+'<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:left w:w="140" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="140" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+grid.map(g=>'<w:gridCol w:w="'+g+'"/>').join("")+"</w:tblGrid>"+rows.map(c=>"<w:tr>"+c+"</w:tr>").join("")+"</w:tbl>";
+function docBody(d,lay){
+  const {r}=d,W=9638,NAVY="17365D",box=wBd(["top","left","bottom","right","insideH","insideV"],6,"444444");
+  const none=wBd(["top","left","bottom","right","insideH","insideV"],0,"FFFFFF").replace(/w:val="single"/g,'w:val="nil"');
+  const sp='<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p>';
+  const sig=wPar(wRun("For "+d.sigName,{sz:11}),{jc:"right",bf:560,af:640})+wPar(wRun("Authorised signatory",{sz:10}),{jc:"right",bd:""});
+  const note=d.note?wPar(wRun(d.note,{sz:10,c:"444444"}),{bf:120}):"";
+  const lineRuns=(sz,c,jc)=>d.lines.map(t=>wPar(wRun(t,{sz,c}),{jc,af:20})).join("");
+  const rowsTbl=(zebra,shdTot)=>wTbl([6000,3638],d.rows.map((x,i)=>wCell(6000,wPar(wRun(x[0],{b:x[2],sz:11}),{af:0}),{shd:x[2]&&shdTot?shdTot:(zebra&&i%2?"F3F6FA":"")})+wCell(3638,wPar(wRun(x[1],{b:x[2],sz:11}),{jc:"right",af:0}),{shd:x[2]&&shdTot?shdTot:(zebra&&i%2?"F3F6FA":"")})),zebra?none:box);
+  const kvTbl=wTbl([2200,7438],d.kv.map(x=>wCell(2200,wPar(wRun(x[0],{sz:10.5,c:"555555"}),{af:0}),{})+wCell(7438,wPar(wRun(x[1],{sz:10.5}),{af:0}),{})),none);
+  if(lay==="compact"){
+    const head=wTbl([6200,3438],[wCell(6200,wPar(wRun(d.name,{b:1,sz:14}),{af:20})+lineRuns(8.5,"333333","left"),{bd:wBd(["bottom"],12,"111111")})+wCell(3438,wPar(wRun("RECEIPT",{b:1,sz:11}),{jc:"right",af:0})+wPar(wRun(r.no,{sz:9.5}),{jc:"right",af:0})+wPar(wRun(fmtD(r.date),{sz:9.5}),{jc:"right",af:0}),{bd:wBd(["bottom"],12,"111111")})],none);
+    return head+sp+kvTbl+wPar(wRun("Received ",{sz:12})+wRun(money(r.received),{b:1,sz:13}),{bf:100,af:20})+wPar(wRun(d.words,{sz:9.5,c:"444444"}),{af:100})+rowsTbl(false)+note+sig;
+  }
+  if(lay==="modern"){
+    const head=wTbl([7000,2638],[wCell(7000,wPar(wRun(d.name,{b:1,sz:16,c:"FFFFFF"}),{af:40})+lineRuns(9,"D6E2F2","left"),{shd:NAVY})+wCell(2638,wPar(wRun("RECEIPT",{b:1,sz:12,c:"FFFFFF"}),{jc:"right",af:0}),{shd:NAVY})],none);
+    const meta=wPar(wRun("Receipt no.: "+r.no+"      Date: "+fmtD(r.date),{sz:10.5,c:"333333"}),{bf:160,af:100});
+    const amt=wTbl([9638],[wCell(9638,wPar(wRun("Amount received",{sz:10,c:"445566"}),{af:0})+wPar(wRun(money(r.received),{b:1,sz:22,c:NAVY}),{af:0})+wPar(wRun(d.words,{sz:10,c:"334455"}),{af:0}),{shd:"EAF1F9",bd:wBd(["left"],36,NAVY)})],none);
+    return head+meta+amt+sp+kvTbl+sp+rowsTbl(true,"DCE6F2")+note+sig;
+  }
+  const par=d.segs.map(s=>wRun(s[0],{b:s[1],sz:11.5})).join("");
+  return wPar(wRun(d.name,{b:1,sz:18}),{jc:"center",af:40})+lineRuns(10,"333333","center")+
+    wPar(wRun("BROKERAGE RECEIPT",{b:1,sz:13}),{jc:"center",bf:200,af:160,bd:wBd(["top","bottom"],12,"111111")})+
+    wTbl([4819,4819],[wCell(4819,wPar(wRun("Receipt no.: "+r.no,{sz:11}),{af:0}),{})+wCell(4819,wPar(wRun("Date: "+fmtD(r.date),{sz:11}),{jc:"right",af:0}),{})],none)+
+    wPar(par,{bf:140,af:200,jc:"both"})+rowsTbl(false)+note+sig;
+}
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zipStore(files){
+  const enc=new TextEncoder(),u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255],parts=[],cd=[];let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name),data=enc.encode(f.text),crc=crc32(data),sz=data.length;
+    const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(sz),...u32(sz),...u16(nm.length),...u16(0),...nm]);
+    parts.push(lh,data);
+    cd.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(sz),...u32(sz),...u16(nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off),...nm]));
+    off+=lh.length+sz;
+  }
+  const cdLen=cd.reduce((a,b)=>a+b.length,0);
+  const end=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdLen),...u32(off),...u16(0)]);
+  return new Blob([...parts,...cd,end],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+function buildDocx(d,lay){
+  const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  return zipStore([
+    {name:"[Content_Types].xml",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+    {name:"_rels/.rels",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name:"word/document.xml",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '+NS+"><w:body>"+docBody(d,lay)+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>'}
+  ]);
+}
+function saveBlob(name,blob){
+  const u=URL.createObjectURL(blob),a=h("a",{href:u,download:name});
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+const safeName=s=>String(s).replace(/[^\p{L}\p{N} ._-]/gu,"-").replace(/\s+/g," ").trim();
 function renderRcpt(){
   const box=$("rcpt"),r=rcId?RC().find(x=>x.id===rcId):null;
   if(!r){box.hidden=true;if(rcBuilt){box.replaceChildren();rcBuilt=""}return}
-  const P=PRO(),key=JSON.stringify([r,P]);
+  const P=PRO(),key=JSON.stringify([r,P,rcLayout,RC().length]);
   box.hidden=false;
   if(key===rcBuilt)return;
   rcBuilt=key;
-  const a=RC().filter(x=>(x.dealId||x.id)===(r.dealId||r.id)).sort(byDate);
-  const idx=a.findIndex(x=>x.id===r.id),before=S(a.slice(0,Math.max(0,idx)),"received"),bal=r2(r.total-before-r.received);
-  const row=(l,v,s)=>h("div",{class:"pr"+(s?" ps":"")},h("span",{},l),h("span",{},v));
-  const lines=[P.address,P.phone?"Phone: "+fmtPhone(P.phone):"",P.rera?"RERA No.: "+P.rera:"",P.gstin?"GSTIN: "+P.gstin:""].filter(Boolean);
-  const paper=h("div",{class:"paper"},
-    h("h2",{},P.name||"Your business name"),
-    ...lines.map(t=>h("div",{class:"pl"},t)),
-    h("div",{class:"pt"},"Brokerage receipt"),
-    h("div",{class:"pm"},h("span",{},"Receipt no.: "+r.no),h("span",{},"Date: "+fmtD(r.date))),
-    h("p",{},"Received with thanks from ",h("b",{},r.client),r.phone?" ("+fmtPhone(r.phone)+")":"",", a sum of ",h("b",{},money(r.received))," ("+inWords(r.received)+") by "+(r.mode||"Cash").toLowerCase()+", towards brokerage for the "+(r.kind||"Sale").toLowerCase()+" of "+r.prop+"."),
-    h("div",{class:"pg"},
-      r.dealValue?row("Deal value",money(r.dealValue)):null,
-      row("Brokerage"+(r.pct?" ("+r.pct+"%)":""),money(r.brokerage)),
-      r.gstRate?row("GST @ "+r.gstRate+"%",money(r2(r.total-r.brokerage))):null,
-      row("Total brokerage",money(r.total),true),
-      before>0.009?row("Received earlier",money(before)):null,
-      row("Received now",money(r.received),true),
-      row("Balance pending",bal>0.009?money(bal):"Nil",true)),
-    r.note?h("p",{class:"pn"},"Note: "+r.note):null,
-    h("div",{class:"sig"},h("div",{},"For "+(P.name||"")),h("div",{class:"sg"},"Authorised signatory")));
+  const d=rcptData(r),{bal}=d;
+  const lay=h("div",{class:"lay"},h("b",{},"Layout:"),...LAYOUTS.map(([k,t])=>h("button",{class:"tab","aria-pressed":rcLayout===k,type:"button",onclick:()=>{rcLayout=k;try{localStorage.setItem("rcLayout",k)}catch(e){}rcBuilt="";renderRcpt()}},t)));
   const bar=h("div",{class:"bar"},
-    h("button",{class:"btn",type:"button",onclick:()=>window.print()},"Print or save as PDF"),
+    h("button",{class:"btn",type:"button",onclick:()=>window.print()},"Save as PDF / Print"),
+    h("button",{class:"btn soft",type:"button",onclick:()=>{try{saveBlob(safeName("Receipt "+r.no.replace(/\//g,"-")+" "+r.client)+".docx",buildDocx(d,rcLayout))}catch(e){status("Could not make the Word file.",true)}}},"Download Word"),
     h("a",{class:"btn wa",href:"https://wa.me/"+(r.phone?r.phone.slice(1):"")+"?text="+encodeURIComponent(rcptText(r,bal,P)),target:"_blank",rel:"noopener"},ico("wa"),"WhatsApp"),
     navigator.share?h("button",{class:"btn soft",type:"button",onclick:()=>navigator.share({title:"Receipt "+r.no,text:rcptText(r,bal,P)}).catch(()=>{})},"Share"):null,
     h("button",{class:"btn ghost",type:"button",onclick:()=>{rcId=null;render()}},"Close"));
-  box.replaceChildren(bar,paper);
+  box.replaceChildren(bar,lay,rcptPaper(d,rcLayout));
   box.scrollTop=0;
 }
+/* ---- day book ---- */
+function ledger(){
+  const o=[],un=id=>id?locName(id):"",add=x=>o.push(Object.assign({inn:0,out:0,gst:0,mode:"",ref:"",cat:""},x));
+  D.payments.forEach(x=>add({d:x.date,sec:"Rental",type:"Rent received",what:"Rent - "+un(x.unitId)+(x.note?" ("+x.note+")":""),cat:"Rent",mode:x.mode||"",inn:Number(x.amount)||0,c:x.created}));
+  D.services.forEach(x=>{if(Number(x.cost)>0)add({d:x.date,sec:"Rental",type:"Maintenance",what:(x.itemName||"Appliance")+" - "+(x.work||"service")+(x.unitName?" ("+x.unitName+")":""),cat:"Maintenance",out:Number(x.cost),c:x.created})});
+  D.books.forEach(x=>{if(x.kind==="income"||x.kind==="expense")add({d:x.date,sec:"Rental",type:KINDS[x.kind],what:x.title+(x.unitId?" ("+un(x.unitId)+")":""),inn:x.kind==="income"?Number(x.amount)||0:0,out:x.kind==="expense"?Number(x.amount)||0:0,c:x.created})});
+  RC().forEach(r=>add({d:r.date,sec:"Business",type:"Brokerage received",what:r.client+" - "+r.prop,cat:"Brokerage",mode:r.mode||"",ref:r.no+(r.ref?" / "+r.ref:""),inn:Number(r.received)||0,gst:gstSplit(r).gst,c:r.created}));
+  D.bizbooks.forEach(x=>{if(["income","expense","gstpaid"].includes(x.kind))add({d:x.date,sec:"Business",type:KINDS[x.kind],what:x.title,cat:x.cat||(x.kind==="gstpaid"?"GST":""),inn:x.kind==="income"?Number(x.amount)||0:0,out:x.kind==="income"?0:Number(x.amount)||0,c:x.created})});
+  return o;
+}
+function dayRows(){
+  const [from,to]=rangeFor(dper);
+  return ledger().filter(x=>(x.d||"")>=from&&(x.d||"")<to&&(dsec==="all"||x.sec===dsec)&&(ddir==="all"||(ddir==="in"?x.inn>0:x.out>0))).sort((a,b)=>(a.d||"").localeCompare(b.d||"")||(a.c||0)-(b.c||0));
+}
+const csvCell=v=>{v=String(v==null?"":v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function dayCsv(rows){
+  const head=["Date","Section","Type","Particulars","Category","Mode","Reference","Money in","Money out","GST included in receipt"];
+  const lines=[head,...rows.map(x=>[x.d,x.sec,x.type,x.what,x.cat,x.mode,x.ref,x.inn||"",x.out||"",x.gst||""])];
+  return "\ufeff"+lines.map(l=>l.map(csvCell).join(",")).join("\r\n")+"\r\n";
+}
+function backupJson(){
+  return JSON.stringify({app:"property-tracker",exported:new Date().toISOString(),data:Object.assign({units},D)},null,1);
+}
+function renderDay(){
+  $("dper").value=dper;$("dsec").value=dsec;$("ddir").value=ddir;
+  const rows=dayRows(),inn=r2(S(rows,"inn")),out=r2(S(rows,"out"));
+  $("dtiles").replaceChildren(tile("Money in",money(inn),"good"),tile("Money out",money(out),out>0?"bad":""),tile(inn>=out?"Net surplus":"Net deficit",money(Math.abs(r2(inn-out)))));
+  $("dacts").replaceChildren(
+    btn("Download for Excel (CSV)",()=>saveBlob("Day book "+dper+" "+today()+".csv",new Blob([dayCsv(rows)],{type:"text/csv;charset=utf-8"}))),
+    btn("Full backup (JSON)",()=>saveBlob("Property tracker backup "+today()+".json",new Blob([backupJson()],{type:"application/json"}))),
+    btn("Add expense or other income",()=>{bsec="books";render();const f=$("bef");if(f){const dt=f.closest("details");if(dt)dt.open=true;try{f.scrollIntoView({behavior:"smooth"})}catch(e){}}}));
+  const show=rows.slice().reverse().slice(0,300);
+  $("dlist").replaceChildren(h("h2",{class:"ftitle"},"Day book"),h("div",{class:"sub",style:"margin:-6px 0 8px"},PLBL[dper]+" \u00b7 "+rows.length+" entries"+(rows.length>300?" (latest 300 shown, the CSV has all)":"")),
+    ...(show.length?show.map(x=>h("div",{class:"dr"},
+      h("div",{class:"dw"},x.what),
+      h("div",{class:"amt "+(x.inn>0?"paid":"due")},(x.inn>0?"+":"-")+money(x.inn>0?x.inn:x.out)),
+      h("div",{class:"dm"},fmtD(x.d)+" \u00b7 "+x.type+" \u00b7 "+x.sec+(x.mode?" \u00b7 "+x.mode:"")))):[h("div",{class:"empty"},"No entries match these filters.")]));
+}
+$("dper").addEventListener("change",e=>{dper=e.target.value;render()});
+$("dsec").addEventListener("change",e=>{dsec=e.target.value;render()});
+$("ddir").addEventListener("change",e=>{ddir=e.target.value;render()});
 function renderBooks(pend){
   $("bper").value=bper;
   const [from,to]=rangeFor(bper),inP=d=>(d||"")>=from&&(d||"")<to;
@@ -900,7 +1068,7 @@ $("rcf").addEventListener("submit",async e=>{
   if(got>c.left+0.009){status("Amount received is more than the brokerage total ("+money(c.left)+" left).",true);return}
   const date=x.date.value||today(),fy=FYLBL(date);
   const seq=Math.max(0,...RC().filter(y=>y.fy===fy).map(y=>y.seq||0))+1;
-  const rec={fy,seq,no:"BR/"+fy+"/"+String(seq).padStart(3,"0"),date,client:x.client.value.trim(),phone:normPhone(x.phone.value),prop:x.prop.value.trim(),kind:x.kind.value,dealValue:Number(x.dealValue.value)||0,pct:Number(x.pct.value)||0,brokerage:c.b,gstRate:c.rate,total:c.total,received:got,mode:x.mode.value,note:x.note.value.trim(),dealId:follow?follow.dealId:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
+  const rec={fy,seq,no:"BR/"+fy+"/"+String(seq).padStart(3,"0"),date,client:x.client.value.trim(),phone:normPhone(x.phone.value),prop:x.prop.value.trim(),kind:x.kind.value,dealValue:Number(x.dealValue.value)||0,pct:Number(x.pct.value)||0,brokerage:c.b,gstRate:c.rate,total:c.total,received:got,mode:x.mode.value,ref:x.ref.value.trim(),note:x.note.value.trim(),dealId:follow?follow.dealId:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
   let id=null;
   const ok=await run(async()=>{const r=await db.collection("receipts").add(rec);id=r.id});
   if(ok&&id){lastRec=Object.assign({id},rec);follow=null;rTouched=false;rgTouched=false;f.reset();x.date.value=today();setFollowBanner("");$("rcd").open=false;rcId=id;render()}

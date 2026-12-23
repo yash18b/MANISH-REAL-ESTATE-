@@ -1,3 +1,4 @@
+// Firebase web app details for the Property Tracker.
 export default {
   apiKey: "AIzaSyCLLVNd6fGcGEPtLDDwF5p4PyGcLUZ5cg4",
   authDomain: "manish-real-estate.firebaseapp.com",

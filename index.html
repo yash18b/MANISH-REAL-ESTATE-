@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Property Tracker</title>
+<meta name="theme-color" content="#0e3354">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Properties">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--ink:#0b141d;--mute:#414d5b;--line:#c3cbd5;--brand:#0e3354;--bi:#fff;--soft:#e3ecf5;--good:#146c3c;--warn:#b26a00;--bad:#b02a1c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f151c;--card:#18212b;--ink:#e8edf3;--mute:#bcc7d3;--line:#3c4d5f;--brand:#7fb2e5;--bi:#0c1722;--soft:#1f2d3c;--good:#4cc786;--warn:#e3a445;--bad:#ef7b6b}}
+:root[data-theme="dark"]{--bg:#0f151c;--card:#18212b;--ink:#e8edf3;--mute:#bcc7d3;--line:#3c4d5f;--brand:#7fb2e5;--bi:#0c1722;--soft:#1f2d3c;--good:#4cc786;--warn:#e3a445;--bad:#ef7b6b}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,"Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2{margin:0;font-weight:650}
+.appbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--brand);color:var(--bi);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px}
+.appbar h1{font-size:1.05rem;letter-spacing:.2px}
+.tag{background:rgba(255,255,255,.18);border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:600;white-space:nowrap}
+.wrap{max-width:880px;margin:0 auto;padding:14px 16px 32px;display:grid;gap:14px}
+.sec,#unitView{display:grid;gap:14px}[hidden]{display:none!important}
+.status{font-size:.86rem;color:var(--mute)}.status:empty{display:none}.status.err{color:var(--bad)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.tab{flex:none;min-height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:0 14px;font:inherit;font-weight:550;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--brand);color:var(--bi);border-color:var(--brand)}
+.tab.add{border-style:dashed;color:var(--mute);font-weight:500}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg .tab{border:0;background:none;color:var(--mute);text-align:center;padding:0 6px;font-size:.9rem}
+.seg .tab[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.head h2{font-size:1.2rem}.sub{color:var(--mute);font-size:.88rem}
+.badge{border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:650}
+.badge.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.badge.good{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.person{display:grid;gap:10px}
+.who{display:flex;gap:12px;align-items:center}
+.av{width:42px;height:42px;border-radius:50%;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-weight:700;flex:none}
+.role{font-size:.78rem;color:var(--mute)}.who b{display:block;font-weight:650}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;font:inherit;font-weight:600;border:1px solid var(--brand);border-radius:10px;background:var(--brand);color:var(--bi);padding:0 14px;cursor:pointer;text-decoration:none}
+.btn.soft{background:var(--soft);color:var(--brand);border-color:transparent}
+.btn.wa{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.btn.ghost{background:none;color:var(--mute);border-color:var(--line);font-weight:500}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.ic svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile span{font-size:.8rem;color:var(--mute)}.tile b{display:block;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
+.tile.bad b{color:var(--bad)}.tile.good b{color:var(--good)}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:34px;padding:0 12px;font:inherit;font-size:.86rem;cursor:pointer;display:flex;gap:6px;align-items:center}
+.chip[aria-pressed=true]{border-color:var(--brand);background:var(--soft)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.c-Good{background:var(--good)}.c-Worn{background:var(--warn)}.c-Damaged{background:var(--bad)}.c-Missing{background:#8b3a8f}
+details.add{padding:0}details.add summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:650;color:var(--brand);display:flex;justify-content:space-between}
+details.add summary::-webkit-details-marker{display:none}details.add summary::after{content:"+";font-size:1.2rem;line-height:1}
+details.add[open] summary::after{content:"\2212"}details.add form{padding:0 16px 16px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+label{display:grid;gap:4px;font-size:.8rem;font-weight:550;color:var(--mute)}
+input,select{font:inherit;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 10px;min-height:42px;width:100%}
+.hint{grid-column:1/-1;font-size:.8rem;color:var(--mute);margin:-4px 0 0}
+.room h2{font-size:.78rem;color:var(--mute);font-weight:650;margin:14px 0 2px;letter-spacing:.3px}.room:first-child h2{margin-top:0}
+.item{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 0;border-top:1px solid var(--line);align-items:center}
+.room h2+.item,.panel>.item:first-child{border-top:0}
+.item b{font-weight:600}.note{color:var(--mute);font-size:.85rem;grid-column:1/-1}
+.amt{font-weight:650;font-variant-numeric:tabular-nums}.amt.paid{color:var(--good)}.amt.due{color:var(--bad)}
+.ctl{display:flex;gap:8px;align-items:center}.ctl select{width:auto;min-height:36px;padding:0 8px;font-size:.88rem}
+.x{background:none;border:0;color:var(--mute);font-size:1.3rem;cursor:pointer;min-width:36px;min-height:36px;border-radius:8px}
+.empty{color:var(--mute);padding:22px 0;text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.ftitle{font-size:1.05rem;margin-bottom:12px}
+
+.wrap{padding-bottom:96px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+.nav button{background:none;border:0;min-height:54px;font:inherit;font-weight:650;color:var(--mute);cursor:pointer}
+.nav button[aria-pressed=true]{color:var(--brand);box-shadow:inset 0 3px 0 var(--brand)}
+.ln{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.ln:first-child,.grp+.ln{border-top:0}.ln.tot{font-weight:700}.ln span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.grp{font-size:.78rem;color:var(--mute);font-weight:650;letter-spacing:.3px;margin:16px 0 2px}.grp:first-child{margin-top:0}
+.chk{display:flex;align-items:center;gap:8px;grid-column:1/-1;font-size:.9rem;color:var(--ink);font-weight:500}.chk input{width:auto;min-height:0}
+.rbar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.tagel{font-size:.74rem;font-weight:650;color:var(--brand);background:var(--soft);border-radius:999px;padding:2px 8px;margin-left:6px}
+#accView{display:grid;gap:14px}
+.appbar h1{flex:1}
+.bk{background:none;border:0;color:inherit;font-size:1.5rem;line-height:1;min-width:40px;min-height:40px;cursor:pointer;margin-left:-10px}
+#q{border-radius:999px;padding:0 18px;background:var(--card);min-height:46px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.pcard{text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:4px;cursor:pointer;min-height:92px;align-content:start}
+.pcard b{font-size:1.05rem;font-weight:650}.pcard:active{background:var(--soft)}
+.fab{position:fixed;right:18px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:0;background:var(--brand);color:var(--bi);box-shadow:0 6px 16px rgba(0,0,0,.28);display:grid;place-items:center;cursor:pointer;z-index:7}
+.fab svg{width:26px;height:26px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
+
+/* easy-read theme */
+html{font-size:112.5%}
+body{font:400 1rem/1.5 "Segoe UI",Roboto,system-ui,-apple-system,sans-serif}
+.appbar{padding:14px 16px}.appbar h1{font-size:1.3rem}.tag{font-size:.9rem;padding:6px 14px}
+.bk{font-size:2rem;min-width:52px;min-height:52px}
+.wrap{gap:18px;padding:16px 16px 130px}
+.btn{min-height:54px;font-size:1rem;padding:0 20px;border-radius:14px;border-width:2px}
+.tab{min-height:52px;font-size:1rem;border-width:2px;padding:0 18px}
+.seg .tab{font-size:.95rem;padding:0 4px}
+.chip{min-height:46px;font-size:.95rem;padding:0 16px;border-width:2px}
+input,select{min-height:54px;font-size:1rem;border:2px solid var(--mute);border-radius:12px;padding:0 12px;color:var(--ink);background:var(--card)}
+label{font-size:1rem;font-weight:650;color:var(--ink);gap:6px}
+.hint,.sub,.note,.role,.status,.tile span{font-size:.95rem;color:var(--mute)}
+.status.err{color:var(--bad);font-weight:600}
+.badge{font-size:.95rem;padding:6px 14px}
+.tile{border-width:2px;padding:14px 16px}.tile b{font-size:1.45rem}
+.head h2{font-size:1.4rem}
+.panel{border-width:2px;padding:18px}
+.pcard{padding:18px;min-height:110px;border-width:2px}.pcard b{font-size:1.25rem}.pcard .sub{font-size:1rem}
+.item{padding:16px 0}.item b{font-size:1.05rem}
+.ctl select{min-height:50px;font-size:1rem}
+.x{min-width:52px;min-height:52px;font-size:1.8rem}
+.x.armed{color:var(--bad);font-size:.95rem;font-weight:700;border:2px solid var(--bad);border-radius:10px;padding:0 10px;min-width:0}
+.grp{font-size:.95rem;color:var(--ink);font-weight:700;letter-spacing:0}
+.ln{padding:12px 0;font-size:1.05rem}
+.av{width:52px;height:52px;font-size:1.1rem}
+details.add summary{padding:18px 16px;font-size:1.1rem}
+.nav button{min-height:66px;font-size:1.05rem}
+.fab{width:68px;height:68px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}.fab svg{width:30px;height:30px}
+.ic svg{width:20px;height:20px}
+.empty{font-size:1.05rem}
+.tagel{font-size:.85rem;padding:3px 10px}
+.chk input{width:26px;height:26px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline-width:3px}
+#login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
+#login .panel{width:100%;max-width:420px;display:grid;gap:14px}
+#login h1{font-size:1.5rem}
+
+.nav{grid-template-columns:1fr 1fr 1fr}
+input[type=date],input[type=month]{min-width:0;max-width:100%}
+form>.btn[type=submit]{grid-column:1/-1}
+details.add summary{gap:12px}
+.wrap,.sec,#unitView,#propView,#home,#accView,#bizView,#brec,#bbooks,#furn,#rent,#maint{grid-template-columns:minmax(0,1fr)}
+.ln>span:first-child{flex:1;min-width:0}
+.ln>span:last-child{white-space:normal;max-width:60%;text-align:right}
+.appbar h1{min-width:0}
+.tag{white-space:normal;text-align:right;max-width:58%}
+details.add summary::after{flex:none}
+#rcpt{position:fixed;inset:0;z-index:30;background:#dfe5ec;overflow:auto;padding:14px}
+#rcpt .bar{display:flex;gap:10px;flex-wrap:wrap;max-width:640px;margin:0 auto 14px}
+.paper{background:#fff;color:#111;max-width:640px;margin:0 auto;padding:26px 22px;border:1px solid #b8c0ca;font:17px/1.55 Georgia,"Times New Roman",serif}
+.paper h2{font-size:1.45rem;text-align:center;margin:0 0 4px;color:#111}
+.paper .pl{text-align:center;font-size:.9rem;color:#333}
+.paper .pt{text-align:center;font-weight:700;font-size:1.15rem;margin:16px 0 10px;padding:6px 0;border-top:2px solid #111;border-bottom:2px solid #111}
+.paper .pm{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:.95rem}
+.paper p{margin:0 0 14px}
+.paper .pg{border:1px solid #111;margin:14px 0}
+.paper .pr{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid #bbb}
+.paper .pr:first-child{border-top:0}
+.paper .ps{font-weight:700}
+.paper .pn{font-size:.9rem;color:#333}
+.paper .sig{margin-top:44px;text-align:right}
+.paper .sg{margin-top:34px;border-top:1px solid #111;display:inline-block;padding-top:4px;min-width:200px;text-align:center;font-size:.9rem}
+@media print{body>*:not(#rcpt){display:none!important}#rcpt{position:static;background:#fff;padding:0;overflow:visible}#rcpt .bar{display:none}.paper{border:0;max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<header class="appbar"><button class="bk" id="back" aria-label="Back" hidden>&#8592;</button><h1 id="ttl">Property tracker</h1><span class="tag" id="total"></span></header>
+<main class="wrap">
+  <div class="status" id="status" role="status">Signing in...</div>
+  <div id="propView">
+    <div class="sec">
+    <div id="editor"></div>
+    <div id="home" class="sec">
+      <input id="q" type="search" placeholder="Search property, tenant or owner" aria-label="Search properties">
+      <div class="plist" id="plist"></div>
+    </div>
+    <div id="unitView" hidden>
+      <div class="panel head" id="phead"></div>
+      <div class="people" id="people"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="seg" id="seg"></div>
+      <div id="furn" class="sec">
+        <details class="panel add"><summary>Add furniture or appliance</summary>
+          <form id="f">
+            <label>Name<input name="name" required placeholder="Bed, washing machine, AC"></label>
+            <label>Brand / model<input name="model" list="models" autocomplete="off" placeholder="Type W for Whirlpool"></label>
+            <label>Quantity<input name="qty" type="number" min="1" value="1"></label>
+            <label>Installed / placed on<input name="installed" type="date" required></label>
+            <label class="chk"><input type="checkbox" name="elec" id="elec"> Electronic appliance (track maintenance)</label>
+            <button class="btn" type="submit">Save item</button>
+          </form><datalist id="models"></datalist>
+        </details>
+        <div class="panel" id="mvpanel" hidden>
+          <h2 class="ftitle" id="mvtitle"></h2>
+          <form id="mvf">
+            <label>Move to<select id="mvto"></select></label>
+            <label>Date moved<input name="date" type="date" required></label>
+            <label>Note<input name="note" placeholder="Optional"></label>
+            <button class="btn" type="submit">Move item</button>
+            <button class="btn ghost" type="button" id="mvcancel">Cancel</button>
+          </form>
+        </div>
+        <div class="panel" id="hist" hidden></div>
+        <div id="list"></div>
+      </div>
+      <div id="rent" class="sec" hidden>
+        <div class="panel" id="rsum"></div>
+        <details class="panel add"><summary>Record payment received</summary>
+          <form id="rf">
+            <label>Amount (&#8377;)<input name="amount" id="amt" type="number" min="1" step="any" required></label>
+            <div class="stats" id="achips" style="grid-column:1/-1"></div>
+            <p class="hint" id="ahint"></p>
+            <label>Received via<select name="mode"><option>Cash</option><option>UPI</option><option>Bank transfer</option></select></label>
+            <label>Date received<input name="date" type="date" required></label>
+            <label>Note<input name="note" placeholder="e.g. 3 months, cash, UPI"></label>
+            <button class="btn" type="submit">Save payment</button>
+          </form>
+        </details>
+        <div id="rlist"></div>
+      </div>
+      <div id="maint" class="sec" hidden>
+        <details class="panel add" id="mdet"><summary>Log appliance service or repair</summary>
+          <form id="mf">
+            <label>Appliance<select name="item" id="mi" required></select></label>
+            <label>Work done<input name="work" required placeholder="Gas refill, motor repair"></label>
+            <div style="grid-column:1/-1"><div class="hint" style="margin:0 0 6px">Suggested for this appliance:</div><div class="stats" id="wsug"></div></div>
+            <label>Cost (&#8377;)<input name="cost" type="number" min="0" step="any" value="0"></label>
+            <label>Date<input name="date" type="date" required></label>
+            <button class="btn" type="submit">Save service</button>
+          </form>
+        </details>
+        <div id="mlist"></div>
+      </div>
+      <div id="foot" class="row"></div>
+    </div>
+    </div>
+  </div>
+  <div id="accView" hidden>
+    <div class="rbar">
+      <label>Property<select id="rp"></select></label>
+      <label>Period<select id="rper"><option value="fy">This financial year</option><option value="month">This month</option><option value="last">Last month</option><option value="lfy">Last financial year</option><option value="all">All time</option></select></label>
+    </div>
+    <div class="panel" id="ie"></div>
+    <div class="panel" id="bs"></div>
+    <details class="panel add"><summary>Add an entry to the books</summary>
+      <form id="bf">
+        <label>Type<select name="kind" id="bk"><option value="income">Other income</option><option value="expense">Expense</option><option value="asset">Asset</option><option value="liability">Liability</option></select></label>
+        <label>Particulars<input name="title" required id="bt" placeholder="Property tax, society charges"></label>
+        <label>Amount (&#8377;)<input name="amount" type="number" min="0.01" step="any" required></label>
+        <label>Date<input name="date" type="date" required></label>
+        <label>Property<select name="unit" id="bu"></select></label>
+        <button class="btn" type="submit">Save entry</button>
+      </form>
+    </details>
+    <button class="btn ghost" id="so" type="button">Sign out</button>
+  </div>
+<div id="bizView" class="sec" hidden>
+    <div class="seg" id="bseg"></div>
+    <div id="brec" class="sec">
+      <div class="tiles" id="btiles"></div>
+      <details class="panel add" id="bpd"><summary>Add your business details (printed on receipts)</summary>
+        <form id="bpf">
+          <label>Business or your name<input name="name" required placeholder="Your business name"></label>
+          <label>Phone<input name="phone" type="tel" placeholder="+91 98765 43210"></label>
+          <label>Address<input name="address" placeholder="Office address"></label>
+          <label>RERA registration no.<input name="rera"></label>
+          <label>GSTIN (if registered)<input name="gstin"></label>
+          <button class="btn" type="submit">Save details</button>
+        </form>
+      </details>
+      <details class="panel add" id="rcd"><summary>New brokerage receipt</summary>
+        <div class="hint" id="rfollow" hidden style="padding:0 16px 12px"></div>
+        <form id="rcf">
+          <label>Client name<input name="client" list="clients" required autocomplete="off"></label>
+          <label>Client phone<input name="phone" type="tel" placeholder="+91 98765 43210"></label>
+          <label>Property / deal details<input name="prop" required placeholder="2BHK Flat 304, Sunrise Apartments, Pune"></label>
+          <label>Deal type<select name="kind"><option>Sale</option><option>Purchase</option><option>Rent</option><option>Lease</option><option>Other</option></select></label>
+          <label>Deal value (&#8377;, optional)<input name="dealValue" id="rv" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label>Brokerage % (optional)<input name="pct" id="rpct" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label>Brokerage amount (&#8377;)<input name="brokerage" id="rb" type="number" min="1" step="any" required inputmode="decimal"></label>
+          <label>GST<select name="gst" id="rg"><option value="0">No GST</option><option value="18">GST 18%</option></select></label>
+          <p class="hint" id="rsumm"></p>
+          <label>Amount received now (&#8377;)<input name="received" id="rr" type="number" min="1" step="any" required inputmode="decimal"></label>
+          <div class="stats" id="rchips" style="grid-column:1/-1"></div>
+          <label>Received via<select name="mode"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Cheque</option></select></label>
+          <label>Date received<input name="date" type="date" required></label>
+          <label>Note<input name="note" placeholder="Optional"></label>
+          <button class="btn" type="submit">Save and show receipt</button>
+        </form><datalist id="clients"></datalist>
+      </details>
+      <div id="rclist"></div>
+    </div>
+    <div id="bbooks" class="sec" hidden>
+      <label>Period<select id="bper"><option value="fy">This financial year</option><option value="month">This month</option><option value="last">Last month</option><option value="lfy">Last financial year</option><option value="all">All time</option></select></label>
+      <div class="panel" id="bie"></div>
+      <div class="panel" id="bbs"></div>
+      <div id="bentries"></div>
+      <details class="panel add"><summary>Add an entry to the business books</summary>
+        <form id="bef">
+          <label>Type<select name="kind" id="bek"><option value="expense">Expense</option><option value="income">Other income</option><option value="gstpaid">GST paid to government</option><option value="asset">Asset (cash, bank, deposit)</option><option value="liability">Liability (loan, advance taken)</option></select></label>
+          <label>Particulars<input name="title" id="bet" placeholder="e.g. Facebook ads"></label>
+          <label>Category (optional)<input name="cat" list="cats" autocomplete="off" placeholder="Advertising, Travel"></label>
+          <label>Amount (&#8377;)<input name="amount" type="number" min="0.01" step="any" required inputmode="decimal"></label>
+          <label>Date<input name="date" type="date" required></label>
+          <button class="btn" type="submit">Save entry</button>
+        </form><datalist id="cats"></datalist>
+      </details>
+      <p class="hint">These figures are for your own tracking. Confirm GST and tax treatment with your CA.</p>
+    </div>
+  </div>
+</main>
+<button class="fab" id="fab" aria-label="Add property"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<div id="login" hidden>
+  <div class="panel">
+    <h1>Property tracker</h1>
+    <p class="sub" style="margin:0">Sign in to see your properties.</p>
+    <form id="lf" style="grid-template-columns:1fr">
+      <label>Email<input id="le" type="email" autocomplete="username" required></label>
+      <label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+    <div class="status err" id="lmsg"></div>
+  </div>
+</div>
+<div id="rcpt" hidden></div>
+<nav class="nav" aria-label="Main"><button id="nP">Properties</button><button id="nA">Accounts</button><button id="nB">Business</button></nav>
+<script>
+const COLS=["items","payments","services","books","moves","receipts","bizbooks","bizprofile"];
+const GODOWN={id:"godown",name:"Godown",godown:true};
+const BRANDS=["Whirlpool","Samsung","LG","Godrej","Bosch","IFB","Panasonic","Voltas","Daikin","Hitachi","Carrier","Blue Star","Haier","Sony","Mi","Bajaj","Havells","Crompton","Orient","Usha","Philips","Prestige","Kent","Aquaguard","Lloyd","Electrolux","Sharp","Toshiba","O General","Kelvinator","Videocon","Onida","Symphony","V-Guard","Livpure","Butterfly","Preethi","Morphy Richards","Racold","AO Smith","Ariston","Siemens","TCL","Vu","Luminous","Microtek","Eureka Forbes","Pigeon"];
+const SUGG=[
+[/washing|machine/i,["Drum and tub cleaning","Inlet hose replacement","Drain pump repair","Motor or belt replacement","Control board (PCB) repair","Door seal replacement","Annual service"]],
+[/\ba\.?c\b|air\s?con/i,["Gas refill","Jet-wash service","Filter cleaning","Compressor repair","PCB repair","Capacitor replacement","Drain pipe cleaning","Installation or uninstallation"]],
+[/fridge|refrigerator|freezer/i,["Gas refill","Compressor repair","Thermostat replacement","Door gasket replacement","Cooling issue check","PCB repair"]],
+[/\btv\b|television|projector/i,["Panel or backlight repair","Mainboard repair","Power board repair","Remote replacement","Software reset","Wall mount fixing"]],
+[/geyser|heater/i,["Heating element replacement","Thermostat replacement","Descaling","Anode rod replacement","Pressure valve replacement","Leak repair"]],
+[/purifier|\bro\b/i,["Filter or cartridge replacement","Membrane replacement","Pump or SMPS repair","UV lamp replacement","Annual service"]],
+[/microwave|oven|cooktop|hob|induction/i,["Magnetron or coil repair","Door switch repair","Turntable or glass plate replacement","Fuse or diode replacement","PCB repair"]],
+[/\bfan\b|cooler/i,["Capacitor replacement","Motor winding repair","Bearing replacement","Regulator replacement","Pump or pad replacement","Cleaning"]],
+[/inverter|\bups\b/i,["Battery replacement","Distilled water top-up","PCB repair","Fuse replacement"]],
+[/chimney/i,["Filter cleaning","Motor repair","Baffle and duct cleaning"]],
+[/mixer|grinder|blender/i,["Jar replacement","Motor winding repair","Coupler replacement","Blade replacement"]]];
+const SUGG_DEF=["General service","Cleaning","Part replacement","Electrical fault repair","Annual maintenance contract (AMC)"];
+const suggFor=n=>{for(const [re,l] of SUGG)if(re.test(n||""))return l;return SUGG_DEF};
+const IC={call:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+wa:'<path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 .5c-.8-.4-1.6-1.2-2-2l.5-1-1-2z"/>',
+copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'};
+const ELEC=/\b(washing|machine|a\.?c|air\s?con\w*|cooler|fridge|refrigerator|freezer|tv|television|geyser|heater|microwave|oven|fan|mixer|grinder|purifier|ro|inverter|induction|chimney|dishwasher|dryer|laptop|computer|router|vacuum|blender|toaster|kettle|cooktop|hob|projector|printer|pump|motor|ups|lift)\b/i;
+const isElec=x=>x.elec===undefined?ELEC.test(x.name||""):!!x.elec;
+let db=null,units=[],D={items:[],payments:[],services:[],books:[],moves:[],receipts:[],bizbooks:[],bizprofile:[]},sel=null,sec="furn",edit=null,armed=false,edBuilt="",mode="prop",selU="all",per="fy",pendItem=null,touched=false,moveId=null,histId=null,mvBuilt=null;
+const $=id=>document.getElementById(id);
+const money=n=>(n<0?"-":"")+"\u20b9"+Math.abs(Number(n)||0).toLocaleString("en-IN");
+const S=(a,k="amount")=>a.reduce((n,x)=>n+(Number(x[k])||0),0);
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+const nowM=()=>today().slice(0,7);
+const mDiff=(a,b)=>(+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5,7)-+a.slice(5,7));
+const addM=(m,k)=>{const t=(+m.slice(0,4))*12+(+m.slice(5,7)-1)+k;return Math.floor(t/12)+"-"+String(t%12+1).padStart(2,"0")};
+const fmtM=m=>new Date(m+"-01T00:00:00").toLocaleDateString("en-IN",{month:"short",year:"numeric"});
+const fmtD=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"";
+function h(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  for(const k in (attrs||{})){
+    if(k.startsWith("on"))e.addEventListener(k.slice(2),attrs[k]);
+    else if(k==="class")e.className=attrs[k];
+    else e.setAttribute(k,attrs[k]);
+  }
+  kids.flat().forEach(c=>{if(c!=null)e.append(c.nodeType?c:document.createTextNode(c))});
+  return e;
+}
+const ico=k=>{const s=h("span",{class:"ic","aria-hidden":"true"});s.innerHTML='<svg viewBox="0 0 24 24">'+IC[k]+'</svg>';return s};
+function status(t,err){const s=$("status");s.textContent=t;s.className="status"+(err?" err":"")}
+window.appStatus=status;
+async function run(fn){try{await fn();status("");return true}catch(e){status("Could not save. Check your internet connection.",true);return false}}
+function normPhone(raw){
+  let d=(raw||"").trim().replace(/[^\d+]/g,"");
+  if(!d)return "";
+  if(d[0]==="+")return "+"+d.slice(1).replace(/\D/g,"");
+  if(d.startsWith("00"))return "+"+d.slice(2);
+  if(d[0]==="0")d=d.slice(1);
+  return d.length===10?"+91"+d:"+"+d;
+}
+const fmtPhone=p=>/^\+91\d{10}$/.test(p)?"+91 "+p.slice(3,8)+" "+p.slice(8):p;
+const cur=()=>sel==="godown"?GODOWN:(units.find(u=>u.id===sel)||null);
+const locName=id=>id==="godown"?"Godown":(units.find(u=>u.id===id)||{name:"Removed property"}).name;
+const of=(c,u)=>D[c].filter(x=>x.unitId===u.id);
+const pick=s=>s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.created||0)-(b.created||0));
+function info(u){
+  if(!u.rent||!u.start)return {set:false,bal:0,recv:S(of("payments",u)),accrued:0,n:0,covered:0};
+  const n=Math.max(0,mDiff(u.start,nowM())+1),accrued=n*u.rent;
+  const recv=S(of("payments",u).filter(p=>(p.date||"")>=u.start+"-01"));
+  return {set:true,n,accrued,recv,bal:accrued-recv,covered:Math.floor(recv/u.rent)};
+}
+function choose(id){sel=id;armed=false;edit=null;moveId=null;histId=null;mvBuilt=null;window.scrollTo(0,0);render()}
+function copyNum(p){
+  try{navigator.clipboard.writeText(p).then(()=>status("Copied "+fmtPhone(p)),()=>status("Copy is blocked here. Number: "+fmtPhone(p)))}catch(e){status("Number: "+fmtPhone(p))}
+}
+function render(){
+  renderRcpt();
+  const out=units.reduce((n,x)=>n+Math.max(0,info(x).bal),0);
+  $("total").textContent=units.length+" properties \u00b7 outstanding "+money(out);
+  $("nP").setAttribute("aria-pressed",mode==="prop");$("nA").setAttribute("aria-pressed",mode==="acc");$("nB").setAttribute("aria-pressed",mode==="biz");
+  $("propView").hidden=mode!=="prop";$("accView").hidden=mode!=="acc";$("bizView").hidden=mode!=="biz";
+  const u=mode==="prop"?cur():null;
+  $("back").hidden=!(mode==="prop"&&(u||edit));
+  $("ttl").textContent=mode==="acc"?"Accounts":mode==="biz"?"Real estate business":edit?(edit==="add"?"New property":"Edit property"):u?u.name:"Property tracker";
+  $("total").hidden=mode==="prop"&&(!!u||!!edit);
+  $("fab").hidden=!(mode==="prop"&&!u&&!edit);
+  if(mode==="acc")return renderAcc();
+  if(mode==="biz")return renderBiz();
+  renderEditor(u);
+  const showHome=!u&&!edit;
+  $("home").hidden=!showHome;
+  $("unitView").hidden=!u||!!edit;
+  if(showHome)renderHome();
+  if(!u||edit)return;
+  const g=!!u.godown;
+  $("people").hidden=g;$("tiles").hidden=g;$("foot").hidden=g;
+  if(g&&sec==="rent")sec="furn";
+  renderHead(u);
+  const i=info(u);
+  $("tiles").replaceChildren(
+    tile("Rent per month",money(u.rent)),tile("Received",money(i.recv),"good"),
+    tile(i.bal<0?"Advance":"Outstanding",money(Math.abs(i.bal)),i.bal>0?"bad":i.bal<0?"good":""),
+    tile("Maintenance",money(S(of("services",u),"cost"))));
+  $("seg").replaceChildren(...[["furn","Furniture & appliances"],["rent","Rent"],["maint","Maintenance"]].filter(([k])=>!(u.godown&&k==="rent")).map(([k,t])=>
+    h("button",{class:"tab","aria-pressed":sec===k,onclick:()=>{sec=k;render()}},t)));
+  ["furn","rent","maint"].forEach(k=>$(k).hidden=sec!==k);
+  if(sec==="furn")renderFurn(u);else if(sec==="rent")renderRent(u,i);else renderMaint(u);
+  $("foot").replaceChildren(
+    h("button",{class:"btn ghost",onclick:()=>{edit="rename";render()}},"Edit property"),
+    h("button",{class:"btn ghost danger",onclick:()=>armed?delUnit(u):(armed=true,render())},armed?"Tap again to delete "+u.name+". Its items move to the Godown":"Delete property"));
+}
+function renderHome(){
+  const q=($("q").value||"").trim().toLowerCase();
+  const cnt=id=>D.items.filter(i=>i.unitId===id).length;
+  const cards=units.filter(u=>!q||[u.name,u.address,u.tenantName,u.ownerName].some(v=>(v||"").toLowerCase().includes(q))).map(u=>{
+    const i=info(u);
+    return h("button",{class:"pcard",onclick:()=>choose(u.id)},
+      h("div",{class:"row",style:"align-items:flex-start;gap:8px"},h("b",{},u.name),
+        h("span",{class:"badge "+(i.bal>0?"bad":"good")},i.bal>0?"Outstanding "+money(i.bal):i.bal<0?"Advance "+money(-i.bal):"Up to date")),
+      u.address?h("div",{class:"sub"},u.address):null,
+      h("div",{class:"sub"},[u.tenantName?"Tenant: "+u.tenantName:"No tenant added",u.rent?money(u.rent)+" per month":null].filter(Boolean).join(" \u00b7 ")),
+      h("div",{class:"sub"},cnt(u.id)+" furniture & appliance item"+(cnt(u.id)===1?"":"s")));
+  });
+  if(!q||"godown".includes(q))cards.push(h("button",{class:"pcard",onclick:()=>choose("godown")},h("b",{},"Godown"),h("div",{class:"sub"},cnt("godown")+" vacant item"+(cnt("godown")===1?"":"s")+" in storage")));
+  if(!units.length&&db&&!q)cards.push(h("div",{class:"empty",style:"grid-column:1/-1"},"No properties yet. Tap + to add your first property."));
+  if(q&&!cards.length)cards.push(h("div",{class:"empty",style:"grid-column:1/-1"},"No property matches your search."));
+  $("plist").replaceChildren(...cards);
+}
+const tile=(l,v,c)=>h("div",{class:"tile "+(c||"")},h("span",{},l),h("b",{},v));
+function renderHead(u){
+  if(u.godown){$("phead").replaceChildren(h("div",{},h("h2",{},"Godown"),h("div",{class:"sub"},"Vacant items not placed in any property. Use Move to install them in a property.")));return}
+  const i=info(u);
+  $("phead").replaceChildren(
+    h("div",{},h("h2",{},u.name),h("div",{class:"sub"},u.address||"No address added")),
+    h("span",{class:"badge "+(i.bal>0?"bad":"good")},i.bal>0?"Outstanding "+money(i.bal):i.bal<0?"Advance "+money(-i.bal):"Rent up to date"));
+  const msg=i.bal>0?"Hello"+(u.tenantName?" "+u.tenantName:"")+", rent of "+money(i.bal)+" for "+u.name+" is pending. Please pay at the earliest.":"";
+  $("people").replaceChildren(person("Owner",u.ownerName,u.ownerPhone,""),person("Tenant",u.tenantName,u.tenantPhone,msg));
+}
+function person(role,name,phone,msg){
+  const p=normPhone(phone);
+  const ini=(name||role).trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+  return h("div",{class:"panel person"},
+    h("div",{class:"who"},h("span",{class:"av"},ini),h("div",{},h("span",{class:"role"},role),h("b",{},name||"Not added"),h("span",{class:"sub"},p?fmtPhone(p):"No phone number"))),
+    p?h("div",{class:"acts"},
+      h("a",{class:"btn soft",href:"tel:"+p},ico("call"),"Call"),
+      h("a",{class:"btn wa",href:"https://wa.me/"+p.slice(1)+(msg?"?text="+encodeURIComponent(msg):""),target:"_blank",rel:"noopener"},ico("wa"),"WhatsApp"),
+      h("button",{class:"btn ghost",type:"button",onclick:()=>copyNum(p)},ico("copy"),"Copy")):null);
+}
+function renderEditor(u){
+  const box=$("editor"),key=edit?edit+":"+(u?u.id:""):"";
+  if(key===edBuilt)return;
+  edBuilt=key;
+  if(!edit){box.replaceChildren();return}
+  const v=edit==="rename"&&u?u:{start:nowM()};
+  const fld=(n,l,ph,type)=>h("label",{},l,h("input",{name:n,type:type||"text",placeholder:ph||"",value:v[n]==null?"":v[n]}));
+  const f=h("form",{onsubmit:e=>{
+    e.preventDefault();
+    const d=new FormData(f),g=k=>(d.get(k)||"").trim();
+    const rec={name:g("name"),address:g("address"),rent:Math.max(0,Number(d.get("rent"))||0),start:g("start"),ownerName:g("ownerName"),ownerPhone:normPhone(g("ownerPhone")),tenantName:g("tenantName"),tenantPhone:normPhone(g("tenantPhone"))};
+    if(!rec.name)return;
+    const m=edit;edit=null;render();
+    if(m==="add")run(async()=>{const x=await db.collection("units").add(Object.assign(rec,{created:Date.now()}));choose(x.id)});
+    else run(()=>db.doc("units/"+u.id).update(rec));
+  }},
+    fld("name","Building / property name","Sunrise Apartments, Flat 4B"),
+    fld("address","Address","Street, area, city"),
+    fld("rent","Monthly rent (\u20b9)","","number"),
+    fld("start","Rent starts from","","month"),
+    fld("ownerName","Owner name"),fld("ownerPhone","Owner phone","+91 98765 43210","tel"),
+    fld("tenantName","Tenant name"),fld("tenantPhone","Tenant phone","+91 98765 43210","tel"),
+    h("p",{class:"hint"},"Phone numbers without a country code are saved as +91 (India). For a new tenant, change 'Rent starts from' to their first month."),
+    h("button",{class:"btn",type:"submit"},edit==="add"?"Add property":"Save changes"),
+    h("button",{class:"btn ghost",type:"button",onclick:()=>{edit=null;render()}},"Cancel"));
+  f.elements.name.required=true;
+  box.replaceChildren(h("div",{class:"panel"},h("h2",{class:"ftitle"},edit==="add"?"New property":"Edit property"),f));
+  f.elements.name.focus();
+}
+function panelOf(list,msg){return h("div",{class:"panel"},list.length?list:h("div",{class:"empty"},msg))}
+const del=(c,r,n)=>{
+  const b=h("button",{class:"x","aria-label":"Remove "+n});let t;
+  b.textContent="\u00d7";
+  b.addEventListener("click",()=>{
+    if(b.dataset.a){clearTimeout(t);run(()=>db.doc(c+"/"+r.id).delete())}
+    else{b.dataset.a="1";b.textContent="Tap again to delete";b.classList.add("armed");t=setTimeout(()=>{delete b.dataset.a;b.textContent="\u00d7";b.classList.remove("armed")},4000)}
+  });
+  return b;
+};
+const btn=(t,fn)=>h("button",{class:"btn soft",type:"button",style:"min-height:48px;padding:0 18px;font-size:1rem",onclick:fn},t);
+function renderFurn(u){
+  const my=of("items",u);
+  $("models").replaceChildren(...[...new Set([...BRANDS,...D.items.map(i=>i.model).filter(Boolean)])].map(m=>h("option",{value:m})));
+  renderMove();renderHist();
+  $("list").replaceChildren(panelOf(my.map(i=>{
+    const e=isElec(i),sv=D.services.filter(x=>x.itemId===i.id),last=sv.map(x=>x.date||"").sort().pop();
+    const meta=[i.model,i.installed?(u.godown?"In godown since ":"Installed ")+fmtD(i.installed):null,e&&last?"Last service "+fmtD(last):null,e&&sv.length?"Service spend "+money(S(sv,"cost")):null].filter(Boolean).join(" \u00b7 ");
+    return h("div",{class:"item"},
+      h("div",{},h("b",{},i.name),i.qty>1?" x"+i.qty:"",e?h("span",{class:"tagel"},"Appliance"):null),
+      del("items",i,i.name),
+      meta?h("div",{class:"note"},meta):null,
+      h("div",{class:"acts",style:"grid-column:1/-1;margin-top:6px"},
+        btn("History",()=>{histId=histId===i.id?null:i.id;render()}),
+        btn("Move",()=>{moveId=i.id;histId=null;render()}),
+        e?btn("Service",()=>{pendItem=i.id;sec="maint";$("mdet").open=true;render()}):null));
+  }),"No furniture or appliances here yet. Add the first item above."));
+}
+function renderMove(){
+  const it=D.items.find(i=>i.id===moveId),p=$("mvpanel");
+  if(!it){p.hidden=true;mvBuilt=null;return}
+  p.hidden=false;
+  if(mvBuilt!==moveId){
+    mvBuilt=moveId;
+    $("mvtitle").textContent="Move "+it.name+" from "+locName(it.unitId);
+    $("mvto").replaceChildren(...[...units.map(x=>({id:x.id,name:x.name})),{id:"godown",name:"Godown (vacant / storage)"}].filter(x=>x.id!==it.unitId).map(x=>h("option",{value:x.id},x.name)));
+    $("mvf").date.value=today();$("mvf").note.value="";
+  }
+}
+function renderHist(){
+  const it=D.items.find(i=>i.id===histId),p=$("hist");
+  if(!it){p.hidden=true;return}
+  p.hidden=false;
+  const mv=D.moves.filter(m=>m.itemId===it.id).sort((a,b)=>(a.created||0)-(b.created||0)),sv=D.services.filter(x=>x.itemId===it.id);
+  const ev=[{d:it.firstDate||it.installed||(it.created?new Date(it.created).toISOString().slice(0,10):""),t:"Installed at "+(it.firstName||(mv[0]&&mv[0].fromName)||locName(it.firstUnit||(mv[0]&&mv[0].from)||it.unitId))}];
+  mv.forEach(m=>ev.push({d:m.date,t:"Moved from "+(m.fromName||locName(m.from))+" to "+(m.toName||locName(m.to))+(m.note?" ("+m.note+")":"")}));
+  sv.forEach(x=>ev.push({d:x.date,t:"Service: "+x.work+" at "+(x.unitName||locName(x.unitId)),a:money(x.cost)}));
+  ev.sort((a,b)=>(a.d||"").localeCompare(b.d||""));
+  const ln=(l,v)=>h("div",{class:"ln"},h("span",{},l),h("span",{},v||""));
+  p.replaceChildren(
+    h("div",{class:"row",style:"align-items:center;margin-bottom:8px"},h("h2",{class:"ftitle",style:"margin:0"},it.name+" history"),btn("Close",()=>{histId=null;render()})),
+    ln("Now at",locName(it.unitId)+(it.installed?" since "+fmtD(it.installed):"")),
+    ln("Brand / model",it.model||"Not added"),
+    isElec(it)?ln("Total service spend",money(S(sv,"cost"))):null,
+    h("div",{class:"grp"},"TIMELINE"),
+    ...ev.map(e=>ln(fmtD(e.d)+"  "+e.t,e.a)));
+}
+function updHint(){
+  const u=cur(),el=$("ahint");if(!u)return;
+  const i=info(u),amt=Number($("amt").value)||0;
+  if(!amt){el.textContent=i.set?"Type any amount. The app shows how many months it covers.":"";return}
+  if(!i.set){el.textContent="Set the monthly rent and start month under Edit property to see the months covered.";return}
+  const prev=Math.floor(i.recv/u.rent),nw=Math.floor((i.recv+amt)/u.rent),cm=nw-prev,rem=i.recv+amt-nw*u.rent;
+  el.textContent=cm>=1?"Covers "+cm+" month"+(cm>1?"s":"")+": "+fmtM(addM(u.start,prev))+(cm>1?" to "+fmtM(addM(u.start,nw-1)):"")+(rem>0?", plus "+money(rem)+" towards "+fmtM(addM(u.start,nw)):""):"Part payment: "+money(u.rent-rem)+" still left for "+fmtM(addM(u.start,prev));
+}
+function renderRent(u,i){
+  const row=(l,v,c)=>h("div",{class:"ln"},h("span",{},l),h("span",{class:c||""},v));
+  const pl=(n,w)=>n+" "+w+(n===1?"":"s"),rows=[];
+  if(!i.set)rows.push(h("div",{class:"empty"},"Set the monthly rent and start month under Edit property to see dues and advance."));
+  else{
+    rows.push(row("Rent per month",money(u.rent)));rows.push(row("Rent starts from",fmtM(u.start)));
+    rows.push(row("Rent due so far ("+pl(i.n,"month")+")",money(i.accrued)));
+    rows.push(row("Payments received",money(i.recv),"pos"));
+    rows.push(i.bal>0?row("Outstanding (about "+pl(Math.ceil(i.bal/u.rent),"month")+")",money(i.bal),"neg")
+      :i.bal<0?row("Advance (covers "+pl(Math.floor(-i.bal/u.rent),"more month")+")",money(-i.bal),"pos")
+      :row("Balance","Fully paid up to date","pos"));
+    if(i.covered>=1)rows.push(row("Paid up to",fmtM(addM(u.start,i.covered-1))));
+  }
+  $("rsum").replaceChildren(...rows);
+  const chip=(t,a)=>h("button",{class:"chip",type:"button",onclick:()=>{$("amt").value=a;updHint()}},t);
+  const ch=[];
+  if(i.set){[1,2,3,6].forEach(k=>ch.push(chip(pl(k,"month")+" "+money(u.rent*k),u.rent*k)));if(i.bal>0)ch.push(chip("Clear dues "+money(i.bal),i.bal))}
+  $("achips").replaceChildren(...ch);
+  updHint();
+  const asc=of("payments",u).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.created||0)-(b.created||0));
+  const cov={};let cum=0;
+  if(i.set)asc.filter(x=>(x.date||"")>=u.start+"-01").forEach(x=>{const a=Math.floor(cum/u.rent);cum+=Number(x.amount)||0;const b=Math.floor(cum/u.rent);cov[x.id]=b>a?"Covers "+fmtM(addM(u.start,a))+(b-a>1?" to "+fmtM(addM(u.start,b-1)):""):"Part payment"});
+  $("rlist").replaceChildren(panelOf(asc.slice().reverse().map(x=>h("div",{class:"item"},
+    h("div",{},h("b",{},fmtD(x.date)),h("span",{class:"sub"},"  "+(x.mode||"Cash")+(u.start&&(x.date||"")<u.start+"-01"?" \u00b7 Earlier tenancy":""))),
+    h("div",{class:"ctl"},h("span",{class:"amt paid"},"+"+money(x.amount)),del("payments",x,"payment")),
+    (cov[x.id]||x.note)?h("div",{class:"note"},[cov[x.id],x.note].filter(Boolean).join(" \u00b7 ")):null)),"No payments recorded yet. Record each amount when the tenant pays, for one month or several."));
+}
+function renderSugg(){
+  const it=D.items.find(i=>i.id===$("mi").value);
+  $("wsug").replaceChildren(...(it?suggFor(it.name):[]).map(t=>h("button",{class:"chip",type:"button",onclick:()=>{$("mf").work.value=t;$("mf").work.focus()}},t)));
+}
+function renderMaint(u){
+  const els=of("items",u).filter(isElec),s=$("mi"),keep=pendItem||s.value;
+  s.replaceChildren(...els.map(i=>h("option",{value:i.id},i.name+(i.model?" ("+i.model+")":""))));
+  if(els.some(i=>i.id===keep))s.value=keep;
+  pendItem=null;renderSugg();
+  const l=of("services",u).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.created||0)-(a.created||0));
+  $("mlist").replaceChildren(panelOf(l.map(x=>h("div",{class:"item"},
+    h("div",{},h("b",{},x.itemName||"Appliance"),h("span",{class:"sub"},"  "+fmtD(x.date))),
+    h("div",{class:"ctl"},h("span",{class:"amt"},money(x.cost)),del("services",x,x.work)),
+    h("div",{class:"note"},x.work))),els.length?"No service or repair logged yet.":"Add an appliance such as a washing machine under Furniture & appliances to log its maintenance."));
+}
+async function delUnit(u){
+  armed=false;const t=today();
+  await run(async()=>{
+    for(const i of of("items",u)){
+      await db.doc("items/"+i.id).update({unitId:"godown",installed:t});
+      await db.collection("moves").add({itemId:i.id,itemName:i.name,from:u.id,fromName:u.name,to:"godown",toName:"Godown",date:t,note:"Property removed",created:Date.now()});
+    }
+    for(const c of ["payments","books"])for(const r of of(c,u))await db.doc(c+"/"+r.id).delete();
+    await db.doc("units/"+u.id).delete();
+  });
+  choose(null);
+}
+function range(){
+  const t=today(),m=t.slice(0,7),y=+t.slice(0,4),fy=+t.slice(5,7)>=4?y:y-1;
+  if(per==="month")return [m+"-01",addM(m,1)+"-01"];
+  if(per==="last")return [addM(m,-1)+"-01",m+"-01"];
+  if(per==="fy")return [fy+"-04-01",(fy+1)+"-04-01"];
+  if(per==="lfy")return [(fy-1)+"-04-01",fy+"-04-01"];
+  return ["0000","9999"];
+}
+function renderAcc(){
+  const rp=$("rp"),bu=$("bu"),kp=selU,kb=bu.value;
+  rp.replaceChildren(h("option",{value:"all"},"All properties"),...units.map(u=>h("option",{value:u.id},u.name)),h("option",{value:"godown"},"Godown"));
+  if(kp!=="all"&&kp!=="godown"&&!units.some(u=>u.id===kp))selU="all";
+  rp.value=selU;
+  bu.replaceChildren(h("option",{value:""},"General (not one property)"),...units.map(u=>h("option",{value:u.id},u.name)));
+  bu.value=kb&&units.some(u=>u.id===kb)?kb:(selU!=="all"&&selU!=="godown"?selU:"");
+  const [from,to]=range(),inU=x=>selU==="all"||x.unitId===selU,inP=d=>(d||"")>=from&&(d||"")<to;
+  const bk=k=>D.books.filter(x=>x.kind===k&&inU(x));
+  const ln=(l,v,c,x)=>h("div",{class:"ln"},h("span",{},l),h("span",{class:"ctl"},h("span",{class:c||""},money(v)),x?del("books",x,x.title):null));
+  const rent=S(D.payments.filter(x=>inU(x)&&inP(x.date))),mc=S(D.services.filter(x=>inU(x)&&inP(x.date)),"cost");
+  const oi=bk("income").filter(x=>inP(x.date)),ex=bk("expense").filter(x=>inP(x.date));
+  const inc=rent+S(oi),exp=mc+S(ex),sur=inc-exp;
+  const plabel={fy:"This financial year",month:"This month",last:"Last month",lfy:"Last financial year",all:"All time"}[per];
+  $("ie").replaceChildren(h("h2",{class:"ftitle"},"Income & expenditure"),h("div",{class:"sub",style:"margin:-6px 0 8px"},plabel+", based on money actually received and spent"),
+    h("div",{class:"grp"},"INCOME"),ln("Rent received",rent,"pos"),...oi.map(x=>ln(x.title+" ("+fmtD(x.date)+")",x.amount,"pos",x)),ln("Total income",inc),
+    h("div",{class:"grp"},"EXPENDITURE"),ln("Appliance maintenance",mc,"neg"),...ex.map(x=>ln(x.title+" ("+fmtD(x.date)+")",x.amount,"neg",x)),ln("Total expenditure",exp),
+    h("div",{class:"ln tot"},h("span",{},sur>=0?"Surplus":"Deficit"),h("span",{class:sur>=0?"pos":"neg"},money(Math.abs(sur)))));
+  const us=units.filter(u=>selU==="all"||u.id===selU);
+  const recv=S(us.map(u=>({a:Math.max(0,info(u).bal)})),"a"),adv=S(us.map(u=>({a:Math.max(0,-info(u).bal)})),"a");
+  const as=bk("asset"),li=bk("liability"),ta=recv+S(as),tl=adv+S(li);
+  $("bs").replaceChildren(h("h2",{class:"ftitle"},"Assets & liabilities"),h("div",{class:"sub",style:"margin:-6px 0 8px"},"As of today"),
+    h("div",{class:"grp"},"ASSETS"),ln("Rent receivable (outstanding from tenants)",recv),...as.map(x=>ln(x.title,x.amount,"",x)),ln("Total assets",ta),
+    h("div",{class:"grp"},"LIABILITIES"),ln("Advance rent received",adv),...li.map(x=>ln(x.title,x.amount,"",x)),ln("Total liabilities",tl),
+    h("div",{class:"ln tot"},h("span",{},"Net worth (assets minus liabilities)"),h("span",{class:ta-tl>=0?"pos":"neg"},money(ta-tl))));
+  [...$("ie").querySelectorAll(".ln")].forEach(n=>{if(/^Total/.test(n.textContent))n.classList.add("tot")});
+  [...$("bs").querySelectorAll(".ln")].forEach(n=>{if(/^Total/.test(n.textContent))n.classList.add("tot")});
+}
+const add=(c,rec)=>run(()=>db.collection(c).add(Object.assign({unitId:cur().id,created:Date.now()},rec)));
+const nm=$("f").elements.name,ck=$("elec");
+nm.addEventListener("input",()=>{if(!touched)ck.checked=ELEC.test(nm.value)});
+ck.addEventListener("change",()=>{touched=true});
+$("f").addEventListener("submit",e=>{e.preventDefault();if(!db||!cur())return;const d=new FormData(e.target);
+  const dt=d.get("installed")||today();
+  add("items",{name:d.get("name").trim(),model:d.get("model").trim(),qty:Math.max(1,parseInt(d.get("qty"))||1),elec:ck.checked,installed:dt,firstUnit:cur().id,firstName:cur().name,firstDate:dt});e.target.reset();$("f").installed.value=today();touched=false});
+$("f").installed.value=today();
+$("rf").date.value=today();
+$("rf").addEventListener("submit",e=>{e.preventDefault();if(!db||!cur())return;const d=new FormData(e.target);
+  add("payments",{amount:Number(d.get("amount")),mode:d.get("mode"),date:d.get("date"),note:d.get("note").trim()});e.target.amount.value="";e.target.note.value="";updHint()});
+$("amt").addEventListener("input",updHint);
+$("mf").date.value=today();
+$("mf").addEventListener("submit",e=>{e.preventDefault();const u=cur();if(!db||!u)return;const d=new FormData(e.target),it=D.items.find(x=>x.id===d.get("item"));if(!it)return;
+  add("services",{itemId:it.id,itemName:it.name,unitName:u.name,work:d.get("work").trim(),cost:Math.max(0,Number(d.get("cost"))||0),date:d.get("date")});e.target.work.value="";e.target.cost.value="0"});
+$("mi").addEventListener("change",renderSugg);
+$("mvcancel").addEventListener("click",()=>{moveId=null;mvBuilt=null;render()});
+$("mvf").addEventListener("submit",e=>{e.preventDefault();const it=D.items.find(i=>i.id===moveId);if(!db||!it)return;
+  const to=$("mvto").value,date=e.target.date.value||today(),note=e.target.note.value.trim(),from=it.unitId;
+  moveId=null;mvBuilt=null;render();
+  run(async()=>{await db.doc("items/"+it.id).update({unitId:to,installed:date});await db.collection("moves").add({itemId:it.id,itemName:it.name,from,fromName:locName(from),to,toName:locName(to),date,note,created:Date.now()})}).then(ok=>{if(ok)status("Moved "+it.name+" to "+locName(to))});});
+$("bf").date.value=today();
+$("bk").addEventListener("change",e=>{$("bt").placeholder={income:"Parking fee, interest",expense:"Property tax, society charges",asset:"Cash in bank, deposit paid",liability:"Loan, deposit held"}[e.target.value]});
+$("bf").addEventListener("submit",e=>{e.preventDefault();if(!db)return;const d=new FormData(e.target);
+  run(()=>db.collection("books").add({kind:d.get("kind"),title:d.get("title").trim(),amount:Number(d.get("amount")),date:d.get("date"),unitId:d.get("unit"),created:Date.now()}));e.target.title.value="";e.target.amount.value=""});
+$("rp").addEventListener("change",e=>{selU=e.target.value;render()});
+$("rper").addEventListener("change",e=>{per=e.target.value;render()});
+$("nP").addEventListener("click",()=>{mode="prop";edit=null;sel=null;window.scrollTo(0,0);render()});
+$("back").addEventListener("click",()=>{if(edit){edit=null;render()}else choose(null)});
+$("fab").addEventListener("click",()=>{edit="add";window.scrollTo(0,0);render()});
+$("q").addEventListener("input",renderHome);
+/* ---------- real estate business: brokerage receipts and books ---------- */
+let bsec="rec",bper="fy",follow=null,rcId=null,rTouched=false,rgTouched=false,lastRec=null,pBuilt=null,rcBuilt="";
+const FYLBL=d=>{const y=+d.slice(0,4),f=+d.slice(5,7)>=4?y:y-1;return String(f).slice(2)+"-"+String(f+1).slice(2)};
+const r2=n=>Math.round((Number(n)||0)*100)/100;
+function rangeFor(p){
+  const t=today(),m=t.slice(0,7),y=+t.slice(0,4),fy=+t.slice(5,7)>=4?y:y-1;
+  if(p==="month")return [m+"-01",addM(m,1)+"-01"];
+  if(p==="last")return [addM(m,-1)+"-01",m+"-01"];
+  if(p==="fy")return [fy+"-04-01",(fy+1)+"-04-01"];
+  if(p==="lfy")return [(fy-1)+"-04-01",fy+"-04-01"];
+  return ["0000","9999"];
+}
+const PLBL={fy:"This financial year",month:"This month",last:"Last month",lfy:"Last financial year",all:"All time"};
+const KINDS={income:"Other income",expense:"Expense",asset:"Asset",liability:"Liability",gstpaid:"GST paid"};
+const CATS=["Advertising","Travel","Office rent","Staff salary","Commission to partner agent","Phone and internet","Software and subscriptions","Professional fees","Stationery and printing","Other"];
+const W1=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"],W10=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+const wTwo=n=>n<20?W1[n]:W10[Math.floor(n/10)]+(n%10?" "+W1[n%10]:"");
+const wThree=n=>(n>=100?W1[Math.floor(n/100)]+" Hundred"+(n%100?" ":""):"")+(n%100?wTwo(n%100):"");
+function inWords(x){
+  x=r2(x);const r=Math.floor(x),p=Math.round((x-r)*100);
+  if(!r&&!p)return "Rupees Zero Only";
+  const parts=[],cr=Math.floor(r/1e7),la=Math.floor(r%1e7/1e5),th=Math.floor(r%1e5/1e3),rest=r%1e3;
+  if(cr)parts.push(wThree(cr)+" Crore");
+  if(la)parts.push(wTwo(la)+" Lakh");
+  if(th)parts.push(wTwo(th)+" Thousand");
+  if(rest)parts.push(wThree(rest));
+  return "Rupees "+(parts.join(" ")||"Zero")+(p?" and "+wTwo(p)+" Paise":"")+" Only";
+}
+const PRO=()=>D.bizprofile[0]||{};
+const RC=()=>lastRec&&!D.receipts.some(x=>x.id===lastRec.id)?[...D.receipts,lastRec]:D.receipts;
+const gstSplit=r=>{const rate=Number(r.gstRate)||0,rec=Number(r.received)||0,net=r2(rec*100/(100+rate));return {net,gst:r2(rec-net)}};
+const byDate=(a,b)=>(a.date||"").localeCompare(b.date||"")||(a.created||0)-(b.created||0);
+function dealMap(){const m={};RC().slice().sort(byDate).forEach(r=>{const k=r.dealId||r.id;(m[k]=m[k]||[]).push(r)});return m}
+const dealBal=a=>r2(a[a.length-1].total-S(a,"received"));
+
+function renderBiz(){
+  $("bseg").replaceChildren(...[["rec","Receipts"],["books","Books"]].map(([k,t])=>h("button",{class:"tab","aria-pressed":bsec===k,onclick:()=>{bsec=k;render()}},t)));
+  $("brec").hidden=bsec!=="rec";$("bbooks").hidden=bsec!=="books";
+  const dl=dealMap();let pend=0;
+  Object.values(dl).forEach(a=>{pend+=Math.max(0,dealBal(a))});
+  pend=r2(pend);
+  $("total").textContent="Pending "+money(pend);
+  if(bsec==="rec")renderReceipts(dl,pend);else renderBooks(pend);
+}
+function rcCalc(){
+  const b=r2($("rb").value),rate=Number($("rg").value)||0,gst=r2(b*rate/100),total=r2(b+gst);
+  const prev=follow?S(RC().filter(x=>(x.dealId||x.id)===follow.dealId),"received"):0;
+  return {b,rate,gst,total,prev,left:r2(total-prev)};
+}
+function rcSync(){
+  const c=rcCalc(),rr=$("rr");
+  if(!rTouched&&!follow)rr.value=c.total||"";
+  const got=r2(rr.value);
+  let t=c.b?"Brokerage "+money(c.b)+(c.rate?" + GST "+money(c.gst):"")+" = total "+money(c.total)+".":"Enter the brokerage amount.";
+  if(c.b&&got>0){const rem=r2(c.left-got);t+=rem>0.009?" Balance "+money(rem)+" will stay pending.":rem<-0.009?" This is more than the brokerage total.":" Fully paid."}
+  $("rsumm").textContent=t;
+  const chipBtn=(l,v)=>h("button",{class:"chip",type:"button",onclick:()=>{$("rr").value=v;rTouched=true;rcSync()}},l);
+  $("rchips").replaceChildren(...(c.left>0?[chipBtn("Full "+money(c.left),c.left),...(!follow?[chipBtn("Half "+money(r2(c.left/2)),r2(c.left/2))]:[])]:[]));
+}
+function setFollowBanner(txt){
+  const b=$("rfollow");b.hidden=!follow;b.replaceChildren();
+  if(follow){b.append(txt+" ");b.append(btn("Start a new receipt instead",cancelFollow))}
+}
+function cancelFollow(){
+  follow=null;rTouched=false;rgTouched=false;
+  $("rcf").reset();$("rcf").elements.date.value=today();
+  setFollowBanner("");rcSync();
+}
+function startFollow(r,bal){
+  const f=$("rcf").elements;
+  follow={dealId:r.dealId||r.id};
+  f.client.value=r.client;f.phone.value=r.phone||"";f.prop.value=r.prop;f.kind.value=r.kind||"Sale";
+  f.dealValue.value=r.dealValue||"";f.pct.value=r.pct||"";f.brokerage.value=r.brokerage;
+  $("rg").value=String(r.gstRate||0);rgTouched=true;
+  f.received.value=bal;f.date.value=today();rTouched=true;
+  setFollowBanner("Receiving the balance of "+money(bal)+" for "+r.client+" (earlier receipt "+r.no+").");
+  $("rcd").open=true;rcSync();
+  try{$("rcd").scrollIntoView({behavior:"smooth"})}catch(e){}
+}
+function renderReceipts(dl,pend){
+  const [f,t]=rangeFor("fy"),rcs=RC(),P=PRO();
+  const gstColl=r2(S(rcs.map(r=>({a:gstSplit(r).gst})),"a")),gstPaid=r2(S(D.bizbooks.filter(x=>x.kind==="gstpaid")));
+  $("btiles").replaceChildren(
+    tile("Received this year",money(S(rcs.filter(r=>(r.date||"")>=f&&(r.date||"")<t),"received")),"good"),
+    tile("Pending brokerage",money(pend),pend>0?"bad":""),
+    tile("GST to pay",money(Math.max(0,r2(gstColl-gstPaid)))));
+  const key=JSON.stringify([P.name,P.phone,P.address,P.rera,P.gstin]);
+  if(pBuilt!==key){pBuilt=key;const e=$("bpf").elements;["name","phone","address","rera","gstin"].forEach(k=>{e[k].value=P[k]||""})}
+  $("bpd").querySelector("summary").textContent=P.name?"Business details: "+P.name:"Add your business details (printed on receipts)";
+  $("clients").replaceChildren(...[...new Set(rcs.map(r=>r.client).filter(Boolean))].map(n=>h("option",{value:n})));
+  if(!rgTouched&&!follow)$("rg").value=P.gstin?"18":"0";
+  rcSync();
+  const last={};Object.entries(dl).forEach(([k,a])=>{last[k]=a[a.length-1].id});
+  const list=rcs.slice().sort((a,b)=>byDate(b,a));
+  $("rclist").replaceChildren(panelOf(list.map(r=>{
+    const k=r.dealId||r.id,bal=dealBal(dl[k]),pending=last[k]===r.id&&bal>0;
+    return h("div",{class:"item"},
+      h("div",{},h("b",{},r.client),h("div",{class:"sub"},r.no)),
+      h("div",{class:"ctl"},h("span",{class:"amt paid"},money(r.received)),del("receipts",r,"receipt "+r.no)),
+      h("div",{class:"note"},r.prop+" \u00b7 "+fmtD(r.date)+" \u00b7 "+(r.mode||"Cash")),
+      h("div",{class:"acts",style:"grid-column:1/-1;margin-top:6px"},
+        btn("View receipt",()=>{rcId=r.id;render()}),
+        pending?btn("Receive balance "+money(bal),()=>startFollow(r,bal)):null,
+        pending?h("span",{class:"badge bad"},"Pending "+money(bal)):null));
+  }),"No receipts yet. Add your business details, then create your first receipt above."));
+}
+function rcptText(r,bal,P){
+  return (P.name||"Brokerage receipt")+"\nReceipt "+r.no+" dated "+fmtD(r.date)+"\nReceived "+money(r.received)+" from "+r.client+" by "+(r.mode||"Cash")+" towards brokerage for "+r.prop+".\n"+(bal>0.009?"Balance pending: "+money(bal):"Brokerage fully received.")+"\nThank you."+(P.phone?"\n"+fmtPhone(P.phone):"");
+}
+function renderRcpt(){
+  const box=$("rcpt"),r=rcId?RC().find(x=>x.id===rcId):null;
+  if(!r){box.hidden=true;if(rcBuilt){box.replaceChildren();rcBuilt=""}return}
+  const P=PRO(),key=JSON.stringify([r,P]);
+  box.hidden=false;
+  if(key===rcBuilt)return;
+  rcBuilt=key;
+  const a=RC().filter(x=>(x.dealId||x.id)===(r.dealId||r.id)).sort(byDate);
+  const idx=a.findIndex(x=>x.id===r.id),before=S(a.slice(0,Math.max(0,idx)),"received"),bal=r2(r.total-before-r.received);
+  const row=(l,v,s)=>h("div",{class:"pr"+(s?" ps":"")},h("span",{},l),h("span",{},v));
+  const lines=[P.address,P.phone?"Phone: "+fmtPhone(P.phone):"",P.rera?"RERA No.: "+P.rera:"",P.gstin?"GSTIN: "+P.gstin:""].filter(Boolean);
+  const paper=h("div",{class:"paper"},
+    h("h2",{},P.name||"Your business name"),
+    ...lines.map(t=>h("div",{class:"pl"},t)),
+    h("div",{class:"pt"},"Brokerage receipt"),
+    h("div",{class:"pm"},h("span",{},"Receipt no.: "+r.no),h("span",{},"Date: "+fmtD(r.date))),
+    h("p",{},"Received with thanks from ",h("b",{},r.client),r.phone?" ("+fmtPhone(r.phone)+")":"",", a sum of ",h("b",{},money(r.received))," ("+inWords(r.received)+") by "+(r.mode||"Cash").toLowerCase()+", towards brokerage for the "+(r.kind||"Sale").toLowerCase()+" of "+r.prop+"."),
+    h("div",{class:"pg"},
+      r.dealValue?row("Deal value",money(r.dealValue)):null,
+      row("Brokerage"+(r.pct?" ("+r.pct+"%)":""),money(r.brokerage)),
+      r.gstRate?row("GST @ "+r.gstRate+"%",money(r2(r.total-r.brokerage))):null,
+      row("Total brokerage",money(r.total),true),
+      before>0.009?row("Received earlier",money(before)):null,
+      row("Received now",money(r.received),true),
+      row("Balance pending",bal>0.009?money(bal):"Nil",true)),
+    r.note?h("p",{class:"pn"},"Note: "+r.note):null,
+    h("div",{class:"sig"},h("div",{},"For "+(P.name||"")),h("div",{class:"sg"},"Authorised signatory")));
+  const bar=h("div",{class:"bar"},
+    h("button",{class:"btn",type:"button",onclick:()=>window.print()},"Print or save as PDF"),
+    h("a",{class:"btn wa",href:"https://wa.me/"+(r.phone?r.phone.slice(1):"")+"?text="+encodeURIComponent(rcptText(r,bal,P)),target:"_blank",rel:"noopener"},ico("wa"),"WhatsApp"),
+    navigator.share?h("button",{class:"btn soft",type:"button",onclick:()=>navigator.share({title:"Receipt "+r.no,text:rcptText(r,bal,P)}).catch(()=>{})},"Share"):null,
+    h("button",{class:"btn ghost",type:"button",onclick:()=>{rcId=null;render()}},"Close"));
+  box.replaceChildren(bar,paper);
+  box.scrollTop=0;
+}
+function renderBooks(pend){
+  $("bper").value=bper;
+  const [from,to]=rangeFor(bper),inP=d=>(d||"")>=from&&(d||"")<to;
+  const rcs=RC().filter(r=>inP(r.date)),bk=k=>D.bizbooks.filter(x=>x.kind===k);
+  const brok=r2(S(rcs.map(r=>({a:gstSplit(r).net})),"a"));
+  const oi=bk("income").filter(x=>inP(x.date)),ex=bk("expense").filter(x=>inP(x.date));
+  const inc=r2(brok+S(oi)),exp=r2(S(ex)),sur=r2(inc-exp);
+  const ln=(l,v,c,cls)=>h("div",{class:"ln "+(cls||"")},h("span",{},l),h("span",{class:c||""},money(v)));
+  const group=(arr,dflt)=>{const o={};arr.forEach(x=>{const k=x.cat||dflt;o[k]=r2((o[k]||0)+(Number(x.amount)||0))});return Object.entries(o)};
+  $("bie").replaceChildren(
+    h("h2",{class:"ftitle"},"Income & expenditure"),
+    h("div",{class:"sub",style:"margin:-6px 0 8px"},PLBL[bper]+", based on money actually received and spent"),
+    h("div",{class:"grp"},"INCOME"),
+    ln("Brokerage received (excluding GST)",brok,"pos"),
+    ...group(oi,"Other income").map(([k,v])=>ln(k,v,"pos")),
+    ln("Total income",inc,"","tot"),
+    h("div",{class:"grp"},"EXPENDITURE"),
+    ...(ex.length?group(ex,"Other").map(([k,v])=>ln(k,v,"neg")):[h("div",{class:"note",style:"padding:8px 0"},"No expenses recorded in this period.")]),
+    ln("Total expenditure",exp,"","tot"),
+    h("div",{class:"ln tot"},h("span",{},sur>=0?"Surplus":"Deficit"),h("span",{class:sur>=0?"pos":"neg"},money(Math.abs(sur)))));
+  const gstColl=r2(S(RC().map(r=>({a:gstSplit(r).gst})),"a")),gstPaid=r2(S(bk("gstpaid"))),gstDue=Math.max(0,r2(gstColl-gstPaid));
+  const as=bk("asset"),li=bk("liability"),ta=r2(pend+S(as)),tl=r2(gstDue+S(li));
+  const lnx=x=>h("div",{class:"ln"},h("span",{},x.title),h("span",{class:"ctl"},money(x.amount),del("bizbooks",x,x.title)));
+  $("bbs").replaceChildren(
+    h("h2",{class:"ftitle"},"Assets & liabilities"),
+    h("div",{class:"sub",style:"margin:-6px 0 8px"},"As of today"),
+    h("div",{class:"grp"},"ASSETS"),
+    ln("Brokerage receivable (pending from clients)",pend),
+    ...as.map(lnx),
+    ln("Total assets",ta,"","tot"),
+    h("div",{class:"grp"},"LIABILITIES"),
+    ln("GST to pay ("+money(gstColl)+" collected, "+money(gstPaid)+" paid)",gstDue),
+    ...li.map(lnx),
+    ln("Total liabilities",tl,"","tot"),
+    h("div",{class:"ln tot"},h("span",{},"Net worth (assets minus liabilities)"),h("span",{class:ta-tl>=0?"pos":"neg"},money(ta-tl))));
+  $("cats").replaceChildren(...[...new Set([...CATS,...D.bizbooks.map(x=>x.cat).filter(Boolean)])].map(c=>h("option",{value:c})));
+  const ent=D.bizbooks.filter(x=>["income","expense","gstpaid"].includes(x.kind)&&inP(x.date)).sort((a,b)=>byDate(b,a));
+  $("bentries").replaceChildren(h("div",{class:"panel"},h("h2",{class:"ftitle"},"Entries in this period"),
+    ent.length?ent.map(x=>h("div",{class:"item"},
+      h("div",{},h("b",{},x.title)),
+      h("div",{class:"ctl"},h("span",{class:"amt "+(x.kind==="income"?"paid":"due")},(x.kind==="income"?"+":"")+money(x.amount)),del("bizbooks",x,x.title)),
+      h("div",{class:"note"},KINDS[x.kind]+(x.cat?" \u00b7 "+x.cat:"")+" \u00b7 "+fmtD(x.date)))):
+    h("div",{class:"empty"},"No expenses, other income or GST payments in this period.")));
+}
+$("nB").addEventListener("click",()=>{mode="biz";edit=null;window.scrollTo(0,0);render()});
+$("bper").addEventListener("change",e=>{bper=e.target.value;render()});
+$("bek").addEventListener("change",e=>{$("bet").placeholder={expense:"e.g. Facebook ads",income:"e.g. Consulting fee",gstpaid:"GST payment for the month",asset:"e.g. Cash in bank",liability:"e.g. Loan from bank"}[e.target.value]});
+$("rcf").elements.date.value=today();$("bef").elements.date.value=today();
+["rb","rg"].forEach(id=>$(id).addEventListener("input",rcSync));
+$("rg").addEventListener("change",()=>{rgTouched=true;rcSync()});
+$("rr").addEventListener("input",()=>{rTouched=true;rcSync()});
+["rv","rpct"].forEach(id=>$(id).addEventListener("input",()=>{const v=Number($("rv").value),p=Number($("rpct").value);if(v>0&&p>0){$("rb").value=r2(v*p/100);rcSync()}}));
+$("rcf").elements.client.addEventListener("input",e=>{
+  const n=e.target.value.trim().toLowerCase(),f=$("rcf").elements;
+  if(!n||f.phone.value)return;
+  const m=RC().slice().sort((a,b)=>byDate(b,a)).find(x=>(x.client||"").toLowerCase()===n);
+  if(m&&m.phone)f.phone.value=m.phone;
+});
+$("bpf").addEventListener("submit",e=>{
+  e.preventDefault();if(!db)return;
+  const f=e.target.elements,rec={name:f.name.value.trim(),phone:normPhone(f.phone.value),address:f.address.value.trim(),rera:f.rera.value.trim(),gstin:f.gstin.value.trim().toUpperCase()};
+  const P=D.bizprofile[0];
+  run(()=>P?db.doc("bizprofile/"+P.id).update(rec):db.collection("bizprofile").add(rec)).then(ok=>{if(ok){$("bpd").open=false;status("Business details saved")}});
+});
+$("rcf").addEventListener("submit",async e=>{
+  e.preventDefault();if(!db)return;
+  const f=e.target,x=f.elements,c=rcCalc(),got=r2(x.received.value);
+  if(!(c.b>0)||!(got>0))return;
+  if(got>c.left+0.009){status("Amount received is more than the brokerage total ("+money(c.left)+" left).",true);return}
+  const date=x.date.value||today(),fy=FYLBL(date);
+  const seq=Math.max(0,...RC().filter(y=>y.fy===fy).map(y=>y.seq||0))+1;
+  const rec={fy,seq,no:"BR/"+fy+"/"+String(seq).padStart(3,"0"),date,client:x.client.value.trim(),phone:normPhone(x.phone.value),prop:x.prop.value.trim(),kind:x.kind.value,dealValue:Number(x.dealValue.value)||0,pct:Number(x.pct.value)||0,brokerage:c.b,gstRate:c.rate,total:c.total,received:got,mode:x.mode.value,note:x.note.value.trim(),dealId:follow?follow.dealId:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
+  let id=null;
+  const ok=await run(async()=>{const r=await db.collection("receipts").add(rec);id=r.id});
+  if(ok&&id){lastRec=Object.assign({id},rec);follow=null;rTouched=false;rgTouched=false;f.reset();x.date.value=today();setFollowBanner("");$("rcd").open=false;rcId=id;render()}
+});
+$("bef").addEventListener("submit",e=>{
+  e.preventDefault();if(!db)return;
+  const x=e.target.elements,k=x.kind.value,cat=x.cat.value.trim();
+  run(()=>db.collection("bizbooks").add({kind:k,title:x.title.value.trim()||cat||KINDS[k],cat,amount:Number(x.amount.value),date:x.date.value||today(),created:Date.now()}));
+  x.title.value="";x.cat.value="";x.amount.value="";
+});
+$("nA").addEventListener("click",()=>{mode="acc";render()});
+render();
+let started=false;
+window.startApp=function(shim){
+  if(started)return;started=true;
+  db=shim;status("");
+  const onErr=()=>status("Lost connection to shared data.",true);
+  db.collection("units").onSnapshot(s=>{units=pick(s);render()},onErr);
+  COLS.forEach(c=>db.collection(c).onSnapshot(s=>{D[c]=pick(s);render()},onErr));
+  render();
+};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+<script type="module">
+import cfg from "./firebase-config.js";
+const g=id=>document.getElementById(id),login=g("login"),msg=g("lmsg");
+login.hidden=false;
+if(!cfg||!cfg.apiKey||String(cfg.apiKey).startsWith("PASTE")){
+  msg.textContent="Setup needed: open firebase-config.js and paste your Firebase details.";
+}else{
+  const V="10.12.2",B="https://www.gstatic.com/firebasejs/"+V+"/";
+  const {initializeApp}=await import(B+"firebase-app.js");
+  const {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut}=await import(B+"firebase-auth.js");
+  const {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,updateDoc,deleteDoc,onSnapshot}=await import(B+"firebase-firestore.js");
+  const app=initializeApp(cfg),auth=getAuth(app);
+  let fs;
+  try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}
+  catch(e){const m=await import(B+"firebase-firestore.js");fs=m.getFirestore(app)}
+  const bad=()=>window.appStatus("Could not save. Check your internet connection.",true);
+  const shim={
+    collection:c=>({
+      add:async rec=>{const r=doc(collection(fs,c));setDoc(r,rec).catch(bad);return {id:r.id}},
+      onSnapshot:(cb,err)=>onSnapshot(collection(fs,c),snap=>cb({docs:snap.docs.map(d=>({id:d.id,data:()=>d.data()}))}),err)
+    }),
+    doc:path=>{const [c,id]=path.split("/"),r=doc(fs,c,id);
+      return {update:async d=>{updateDoc(r,d).catch(bad)},delete:async()=>{deleteDoc(r).catch(bad)}}}
+  };
+  g("lf").addEventListener("submit",async e=>{
+    e.preventDefault();msg.textContent="";
+    try{await signInWithEmailAndPassword(auth,g("le").value.trim(),g("lp").value)}
+    catch(err){msg.textContent="Wrong email or password, or no internet."}
+  });
+  g("so").addEventListener("click",async()=>{await signOut(auth);location.reload()});
+  onAuthStateChanged(auth,user=>{
+    if(user){login.hidden=true;window.startApp(shim)}
+    else{login.hidden=false;window.appStatus("")}
+  });
+}
+</script>
+</body>
+</html>

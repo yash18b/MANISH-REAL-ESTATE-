@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Property Tracker</title>
-<meta name="theme-color" content="#0e3354">
+<meta name="theme-color" content="#0f5c63">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Properties">
@@ -12,10 +12,10 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#f2f4f7;--card:#fff;--ink:#0b141d;--mute:#414d5b;--line:#c3cbd5;--brand:#0e3354;--bi:#fff;--soft:#e3ecf5;--good:#146c3c;--warn:#b26a00;--bad:#b02a1c;
+:root{--bg:#f4f0e8;--card:#fff;--ink:#14232a;--mute:#4a5a60;--line:#cfc8b8;--brand:#0f5c63;--bi:#fff;--soft:#e0eceb;--good:#146c3c;--warn:#b26a00;--bad:#b02a1c;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f151c;--card:#18212b;--ink:#e8edf3;--mute:#bcc7d3;--line:#3c4d5f;--brand:#7fb2e5;--bi:#0c1722;--soft:#1f2d3c;--good:#4cc786;--warn:#e3a445;--bad:#ef7b6b}}
-:root[data-theme="dark"]{--bg:#0f151c;--card:#18212b;--ink:#e8edf3;--mute:#bcc7d3;--line:#3c4d5f;--brand:#7fb2e5;--bi:#0c1722;--soft:#1f2d3c;--good:#4cc786;--warn:#e3a445;--bad:#ef7b6b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1c;--card:#172427;--ink:#e8f0ef;--mute:#b3c6c8;--line:#34494c;--brand:#5fc4cd;--bi:#06191b;--soft:#1e3336;--good:#4cc786;--warn:#e3a445;--bad:#ef7b6b}}
+:root[data-theme="dark"]{--bg:#0f1a1c;--card:#172427;--ink:#e8f0ef;--mute:#b3c6c8;--line:#34494c;--brand:#5fc4cd;--bi:#06191b;--soft:#1e3336;--good:#4cc786;--warn:#e3a445;--bad:#ef7b6b}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,"Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
@@ -196,6 +196,36 @@ details.add summary::after{flex:none}
 .dr .dw{font-weight:600;overflow-wrap:anywhere}
 .dr .dm{grid-column:1/-1;color:var(--mute);font-size:.9rem}
 .acts2{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.hero2{background:var(--brand);color:var(--bi);border-radius:18px;padding:16px 18px}
+.hero2 small{display:block;opacity:.88;font-size:.92rem}.hero2 b{display:block;font-size:1.9rem;line-height:1.2;margin:2px 0;font-variant-numeric:tabular-nums}
+.hatt{min-width:0}.lbl2{font-size:.76rem;letter-spacing:.09em;font-weight:700;color:var(--mute);margin:0 2px 8px}
+.att{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;max-width:100%}
+.ai{flex:none;width:215px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;cursor:pointer;display:grid;gap:2px}
+.ai b{display:flex;gap:7px;align-items:center}.ai b i{width:10px;height:10px;border-radius:50%;background:var(--warn);flex:none}.ai.bad b i{background:var(--bad)}
+.ai .sub{overflow-wrap:anywhere}
+.allok{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--good);font-weight:600}
+.pc2{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pc2.s-bad{border-left-color:var(--bad)}.pc2.s-warn{border-left-color:var(--warn)}.pc2.s-good{border-left-color:var(--good)}
+.pmain{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;padding:14px 14px 10px;cursor:pointer}
+.pmain:active{background:var(--soft)}
+.seg .tab{white-space:nowrap}
+.pav{width:46px;height:46px;border-radius:14px;background:var(--brand);color:var(--bi);display:grid;place-items:center;font-weight:700;font-size:1.15rem}
+.ptx{display:grid;gap:1px;min-width:0}.ptx b{font-size:1.08rem;font-weight:650;overflow-wrap:anywhere}.ptx .sub{overflow-wrap:anywhere}
+.pamt{font-weight:750;font-size:1.1rem;font-variant-numeric:tabular-nums}.pamt small{font-weight:500;font-size:.85rem;color:var(--mute)}
+.pamt.s-bad{color:var(--bad)}.pamt.s-warn{color:var(--warn)}.pamt.s-good{color:var(--good)}
+.pacts{display:flex;gap:8px;padding:0 14px 14px;flex-wrap:wrap}.pacts .btn{min-height:44px;padding:0 14px}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;z-index:60;background:#17302f;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.toast .ck{width:34px;height:34px;border-radius:50%;background:#1f8a4c;display:grid;place-items:center;font-weight:800;flex:none}
+.toast .tx{flex:1;min-width:0}.toast .tx b{display:block}.toast small{opacity:.82;display:block;overflow-wrap:anywhere}
+.toast button{background:none;border:0;color:#ffd48a;font:inherit;font-weight:800;padding:10px 6px;cursor:pointer}
+#qsheet{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+#qsheet .qs{background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;max-height:92vh;overflow:auto}
+#qsheet .qs h2{font-size:1.25rem}
+#qsheet.mid{align-items:center}#qsheet.mid .qs{border-radius:22px;width:calc(100% - 28px);text-align:center;justify-items:center}
+.cardimg{display:block;width:100%;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.cacts{display:grid;gap:10px}.cacts .btn{width:100%;min-height:50px}
+#cardprint{display:none}
+@media print{body.pcard-print{background:#fff!important}body.pcard-print>*:not(#cardprint){display:none!important}body.pcard-print #cardprint{display:grid!important;grid-template-columns:repeat(2,89mm);grid-auto-rows:51mm;justify-content:center}body.pcard-print #cardprint img{width:89mm;height:51mm;outline:.2mm solid #bbb}}
 @media print{body>*:not(#rcpt){display:none!important}#rcpt{position:static;background:#fff;padding:0;overflow:visible}#rcpt .bar{display:none}.paper{border:0;max-width:none;padding:0}}
 </style>
 </head>
@@ -207,6 +237,7 @@ details.add summary::after{flex:none}
     <div class="sec">
     <div id="editor"></div>
     <div id="home" class="sec">
+      <div id="hhero" class="hero2"></div><div id="hatt" class="hatt"></div>
       <input id="q" type="search" placeholder="Search property, tenant or owner" aria-label="Search properties">
       <div class="plist" id="plist"></div>
     </div>
@@ -221,6 +252,7 @@ details.add summary::after{flex:none}
             <label>Name<input name="name" required placeholder="Bed, washing machine, AC"></label>
             <label>Brand / model<input name="model" list="models" autocomplete="off" placeholder="Type W for Whirlpool"></label>
             <label>Quantity<input name="qty" type="number" min="1" value="1"></label>
+            <label>Rent per month (&#8377;, optional)<input name="rent" type="number" min="0" step="any" placeholder="e.g. 600 (total for this item)"></label>
             <label>Installed / placed on<input name="installed" type="date" required></label>
             <label class="chk"><input type="checkbox" name="elec" id="elec"> Electronic appliance (track maintenance)</label>
             <button class="btn" type="submit">Save item</button>
@@ -297,6 +329,9 @@ details.add summary::after{flex:none}
       <details class="panel add" id="bpd"><summary>Add your business details (printed on receipts)</summary>
         <form id="bpf">
           <label>Business or your name<input name="name" required placeholder="Your business name"></label>
+          <label>Your name (on visiting card)<input name="person" autocomplete="name"></label>
+          <label>Tagline (on visiting card)<input name="tagline" placeholder="Property consultant · Sales · Rentals"></label>
+          <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
           <label>Phone<input name="phone" type="tel" placeholder="+91 98765 43210"></label>
           <label>Address<input name="address" placeholder="Office address"></label>
           <label>RERA registration no.<input name="rera"></label>
@@ -327,6 +362,7 @@ details.add summary::after{flex:none}
       </details>
       <div id="rclist"></div>
     </div>
+    <div id="bcard" class="sec" hidden></div>
     <div id="bday" class="sec" hidden>
       <div class="panel">
         <label>Period<select id="dper"><option value="fy">This financial year</option><option value="month">This month</option><option value="last">Last month</option><option value="lfy">Last financial year</option><option value="all">All time</option></select></label>
@@ -370,7 +406,1269 @@ details.add summary::after{flex:none}
   </div>
 </div>
 <div id="rcpt" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div><div id="qsheet" hidden></div><div id="cardprint" aria-hidden="true"></div>
 <nav class="nav" aria-label="Main"><button id="nP">Properties</button><button id="nA">Accounts</button><button id="nB">Business</button></nav>
+<script>
+/* QRCode for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT license (http://www.opensource.org/licenses/mit-license.php). QR Code is a registered trademark of DENSO WAVE INCORPORATED. */
+const QRLIB=(function(){const defs={},cache={};
+defs["QRMode"]=function(module,exports,require){
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+};
+defs["QRMath"]=function(module,exports,require){
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+};
+defs["QRPolynomial"]=function(module,exports,require){
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+};
+defs["QRMaskPattern"]=function(module,exports,require){
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+};
+defs["QRErrorCorrectLevel"]=function(module,exports,require){
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+};
+defs["QRRSBlock"]=function(module,exports,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+};
+defs["QRUtil"]=function(module,exports,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+};
+defs["QR8bitByte"]=function(module,exports,require){
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+};
+defs["QRBitBuffer"]=function(module,exports,require){
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+};
+defs["index"]=function(module,exports,require){
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+};
+function req(p){const n=p.replace(/^\.\//,"");if(cache[n])return cache[n].exports;const m=cache[n]={exports:{}};defs[n](m,m.exports,req);return m.exports}
+return {QRCode:req("index"),EC:req("QRErrorCorrectLevel")};})();
+</script>
 <script>
 const COLS=["items","payments","services","books","moves","receipts","bizbooks","bizprofile"];
 const GODOWN={id:"godown",name:"Godown",godown:true};
@@ -431,11 +1729,29 @@ const cur=()=>sel==="godown"?GODOWN:(units.find(u=>u.id===sel)||null);
 const locName=id=>id==="godown"?"Godown":(units.find(u=>u.id===id)||{name:"Removed property"}).name;
 const of=(c,u)=>D[c].filter(x=>x.unitId===u.id);
 const pick=s=>s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.created||0)-(b.created||0));
+function stays(it){
+  const mv=D.moves.filter(m=>m.itemId===it.id).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.created||0)-(b.created||0));
+  const d0=it.firstDate||(mv.length&&it.created?new Date(it.created).toISOString().slice(0,10):it.installed)||today();
+  let loc=it.firstUnit||(mv[0]?mv[0].from:it.unitId),from=d0;const out=[];
+  for(const m of mv){out.push({u:loc,a:from,b:m.date||from});loc=m.to;from=m.date||from}
+  out.push({u:loc,a:from,b:null});
+  return out;
+}
 function info(u){
-  if(!u.rent||!u.start)return {set:false,bal:0,recv:S(of("payments",u)),accrued:0,n:0,covered:0};
+  const pays=of("payments",u);
+  if((u.rentMode||"package")==="item"){
+    let accrued=0,first=null,now=0,cnt=0;
+    D.items.forEach(it=>{const r=Number(it.rent)||0;if(r<=0)return;
+      stays(it).forEach(s=>{if(s.u!==u.id)return;const a=(s.a||today()).slice(0,7),n=Math.max(0,mDiff(a,(s.b||today()).slice(0,7))+1);
+        accrued+=n*r;if(!first||a<first)first=a;if(!s.b){now+=r;cnt++}})});
+    if(!first)return {set:false,mode:"item",bal:0,recv:S(pays),accrued:0,n:0,covered:0,rent:0,items:0};
+    const recv=S(pays.filter(p=>(p.date||"")>=first+"-01"));
+    return {set:true,mode:"item",first,n:Math.max(1,mDiff(first,nowM())+1),accrued,recv,bal:r2(accrued-recv),rent:now,items:cnt,covered:now?Math.floor(recv/now):0};
+  }
+  if(!u.rent||!u.start)return {set:false,mode:"package",bal:0,recv:S(pays),accrued:0,n:0,covered:0,rent:0};
   const n=Math.max(0,mDiff(u.start,nowM())+1),accrued=n*u.rent;
-  const recv=S(of("payments",u).filter(p=>(p.date||"")>=u.start+"-01"));
-  return {set:true,n,accrued,recv,bal:accrued-recv,covered:Math.floor(recv/u.rent)};
+  const recv=S(pays.filter(p=>(p.date||"")>=u.start+"-01"));
+  return {set:true,mode:"package",first:u.start,n,accrued,recv,bal:accrued-recv,covered:Math.floor(recv/u.rent),rent:u.rent};
 }
 function choose(id){sel=id;armed=false;edit=null;moveId=null;histId=null;mvBuilt=null;window.scrollTo(0,0);render()}
 function copyNum(p){
@@ -466,7 +1782,7 @@ function render(){
   renderHead(u);
   const i=info(u);
   $("tiles").replaceChildren(
-    tile("Rent per month",money(u.rent)),tile("Received",money(i.recv),"good"),
+    tile("Rent per month",money(i.rent)),tile("Received",money(i.recv),"good"),
     tile(i.bal<0?"Advance":"Outstanding",money(Math.abs(i.bal)),i.bal>0?"bad":i.bal<0?"good":""),
     tile("Maintenance",money(S(of("services",u),"cost"))));
   $("seg").replaceChildren(...[["furn","Furniture & appliances"],["rent","Rent"],["maint","Maintenance"]].filter(([k])=>!(u.godown&&k==="rent")).map(([k,t])=>
@@ -477,17 +1793,104 @@ function render(){
     h("button",{class:"btn ghost",onclick:()=>{edit="rename";render()}},"Edit property"),
     h("button",{class:"btn ghost danger",onclick:()=>armed?delUnit(u):(armed=true,render())},armed?"Tap again to delete "+u.name+". Its items move to the Godown":"Delete property"));
 }
+const monthsBetween=(a,b)=>{const x=new Date(a+"T00:00:00"),y=new Date(b+"T00:00:00");return (y.getFullYear()-x.getFullYear())*12+y.getMonth()-x.getMonth()-(y.getDate()<x.getDate()?1:0)};
+function rentState(u){
+  const i=info(u);
+  if(!i.set)return {cls:"s-none",amt:"",lbl:i.mode==="item"?"Set rent on items":"Rent not set",i};
+  if(i.n===0)return {cls:"s-none",amt:"",lbl:"Rent starts "+u.start,i};
+  if(i.bal>0){const over=i.bal>i.rent+0.005;return {cls:over?"s-bad":"s-warn",amt:money(i.bal),lbl:over?"overdue":"due this month",i,over}}
+  if(i.bal<0)return {cls:"s-good",amt:"Advance",lbl:money(-i.bal),i};
+  return {cls:"s-good",amt:"Paid",lbl:"all clear",i};
+}
+const dueMsg=(u,bal)=>"Hello"+(u.tenantName?" "+u.tenantName:"")+", rent of "+money(bal)+" for "+u.name+" is pending. Please pay at the earliest.";
+function attention(){
+  const o=[];
+  units.forEach(u=>{const s=rentState(u);if(s.i.set&&s.i.bal>0)o.push({k:s.over?"bad":"warn",t:s.over?"Rent overdue":"Rent due",s:u.name+" \u00b7 "+money(s.i.bal),go:()=>{choose(u.id);sec="rent";render()}})});
+  Object.values(dealMap()).forEach(a=>{const b=dealBal(a);if(b>0.009){const r=a[a.length-1];o.push({k:"warn",t:"Brokerage pending",s:r.client+" \u00b7 "+money(b),go:()=>{mode="biz";bsec="rec";window.scrollTo(0,0);render()}})}});
+  const t=today();
+  D.items.forEach(it=>{
+    if(!it.elec||!it.unitId||it.unitId==="godown")return;
+    const u=units.find(x=>x.id===it.unitId);if(!u)return;
+    const last=D.services.filter(s=>s.itemId===it.id).map(s=>s.date||"").sort().pop();
+    const ref=last||it.installed;if(!ref)return;
+    if(monthsBetween(ref,t)>=12)o.push({k:"warn",t:"Service due",s:it.name+" \u00b7 "+u.name+" \u00b7 "+(last?"last serviced "+fmtD(last):"installed "+fmtD(ref)),go:()=>{choose(u.id);sec="maint";pendItem=it.id;$("mdet").open=true;render()}});
+  });
+  return o.sort((a,b)=>(a.k==="bad"?0:1)-(b.k==="bad"?0:1)).slice(0,12);
+}
+let toastT=null;
+const hideToast=()=>{$("toast").hidden=true};
+function toast(t,s,undo){
+  const b=$("toast");
+  b.replaceChildren(...[h("span",{class:"ck"},"\u2713"),h("div",{class:"tx"},h("b",{},t),s?h("small",{},s):null),
+    undo?h("button",{type:"button",onclick:async()=>{hideToast();const ok=await undo();if(ok)toast("Payment removed","The entry was undone")}},"UNDO"):null].filter(Boolean));
+  b.hidden=false;clearTimeout(toastT);toastT=setTimeout(hideToast,9000);
+}
+async function savePay(u,rec){
+  if(!db||!u)return false;
+  const i=info(u),after=r2(i.bal-((rec.date||"")>=(i.first||"9999")+"-01"?rec.amount:0));
+  let id=null;
+  const ok=await run(async()=>{const r=await db.collection("payments").add(Object.assign({unitId:u.id,created:Date.now()},rec));id=r.id});
+  if(ok&&id)toast(money(rec.amount)+" recorded",u.name+(!i.set?"":after>0?": "+money(after)+" still due":after<0?": advance of "+money(-after):" is paid up"),()=>run(()=>db.doc("payments/"+id).delete()));
+  return ok;
+}
+function closeSheet(){const b=$("qsheet");b.hidden=true;b.className="";b.replaceChildren()}
+function openSheet(kids,cls){
+  const b=$("qsheet");b.className=cls||"";b.replaceChildren(h("div",{class:"qs"},...kids));b.hidden=false;
+  b.onclick=e=>{if(e.target===b)closeSheet()};
+}
+function openRent(u){
+  const i=info(u),rent=Number(i.rent)||0;let md="UPI";
+  const amt=h("input",{type:"number",inputmode:"decimal",min:"1",step:"any",value:i.bal>0?i.bal:rent||"",required:"true"});
+  const date=h("input",{type:"date",value:today()});
+  const mchip=m=>h("button",{class:"chip",type:"button","aria-pressed":md===m,onclick:e=>{md=m;[...e.target.parentNode.children].forEach(c=>c.setAttribute("aria-pressed",c===e.target))}},m);
+  const amts=[1,2,3].map(k=>[k+(k===1?" month":" months"),r2(rent*k)]);
+  if(i.bal>0&&!amts.some(a=>Math.abs(a[1]-i.bal)<0.01))amts.push(["Outstanding "+money(i.bal),r2(i.bal)]);
+  const save=h("button",{class:"btn",type:"button",style:"min-height:52px;font-size:1.05rem",onclick:async()=>{
+    const v=r2(amt.value);if(!(v>0)){amt.focus();return}
+    save.disabled=true;const ok=await savePay(u,{amount:v,mode:md,date:date.value||today(),note:""});
+    if(ok)closeSheet();else save.disabled=false}},"Save payment");
+  openSheet([
+    h("div",{},h("h2",{},"Record rent"),h("div",{class:"sub"},u.name+(u.tenantName?" \u00b7 "+u.tenantName:"")+" \u00b7 "+money(rent)+" per month"+(i.bal>0?" \u00b7 "+money(i.bal)+" due":""))),
+    h("div",{class:"stats"},...amts.map(([l,v])=>h("button",{class:"chip",type:"button",onclick:()=>{amt.value=v}},rent&&l.indexOf("month")>0?l+" "+money(v):l))),
+    h("label",{},"Amount received (\u20b9)",amt),
+    h("div",{},h("div",{class:"sub",style:"margin-bottom:6px"},"Received via"),h("div",{class:"stats"},...["UPI","Cash","Bank transfer"].map(mchip))),
+    h("label",{},"Date",date),save,
+    h("button",{class:"btn ghost",type:"button",onclick:closeSheet},"Cancel")]);
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("qsheet").hidden)closeSheet()});
+function openItemRent(it){
+  const amt=h("input",{type:"number",inputmode:"decimal",min:"0",step:"any",value:Number(it.rent)||"",placeholder:"e.g. 600"});
+  const save=h("button",{class:"btn",type:"button",style:"min-height:52px;font-size:1.05rem",onclick:async()=>{
+    save.disabled=true;const ok=await run(()=>db.doc("items/"+it.id).update({rent:Math.max(0,Number(amt.value)||0)}));
+    if(ok){closeSheet();toast("Rent saved",it.name+": "+(Number(amt.value)>0?money(amt.value)+" per month":"no rent"))}else save.disabled=false}},"Save");
+  openSheet([h("div",{},h("h2",{},"Rent for "+it.name),h("div",{class:"sub"},"Monthly rent for this item while it is at a tenant's place. It applies to all months, including past ones.")),
+    h("label",{},"Rent per month (\u20b9)",amt),save,h("button",{class:"btn ghost",type:"button",onclick:closeSheet},"Cancel")]);
+  setTimeout(()=>amt.focus(),50);
+}
 function renderHome(){
   const q=($("q").value||"").trim().toLowerCase();
   const cnt=id=>D.items.filter(i=>i.unitId===id).length;
+  const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
+  const out=r2(units.reduce((n,x)=>n+Math.max(0,info(x).bal),0)),nd=units.filter(x=>info(x).bal>0).length;
+  $("hhero").hidden=!!q;$("hatt").hidden=!!q||!units.length;
+  $("hhero").replaceChildren(...[h("small",{},greet),out>0?h("small",{},"Rent outstanding"):null,h("b",{},out>0?money(out):units.length?"All rent is up to date":"Welcome"),
+    h("small",{},out>0?nd+" propert"+(nd===1?"y":"ies")+" with dues":units.length?"Nothing is pending right now":"Tap + to add your first property")].filter(Boolean));
+  const att=attention();
+  $("hatt").replaceChildren(...(att.length?[h("div",{class:"lbl2"},"NEEDS ATTENTION"),h("div",{class:"att"},...att.map(a=>h("button",{class:"ai "+a.k,type:"button",onclick:a.go},h("b",{},h("i",{}),a.t),h("span",{class:"sub"},a.s))))]:[h("div",{class:"allok"},"\u2713 All caught up. Nothing needs attention.")]));
   const cards=units.filter(u=>!q||[u.name,u.address,u.tenantName,u.ownerName].some(v=>(v||"").toLowerCase().includes(q))).map(u=>{
-    const i=info(u);
-    return h("button",{class:"pcard",onclick:()=>choose(u.id)},
-      h("div",{class:"row",style:"align-items:flex-start;gap:8px"},h("b",{},u.name),
-        h("span",{class:"badge "+(i.bal>0?"bad":"good")},i.bal>0?"Outstanding "+money(i.bal):i.bal<0?"Advance "+money(-i.bal):"Up to date")),
-      u.address?h("div",{class:"sub"},u.address):null,
-      h("div",{class:"sub"},[u.tenantName?"Tenant: "+u.tenantName:"No tenant added",u.rent?money(u.rent)+" per month":null].filter(Boolean).join(" \u00b7 ")),
-      h("div",{class:"sub"},cnt(u.id)+" furniture & appliance item"+(cnt(u.id)===1?"":"s")));
+    const s=rentState(u),tp=normPhone(u.tenantPhone),n=cnt(u.id);
+    return h("div",{class:"pc2 "+s.cls},
+      h("button",{class:"pmain",type:"button",onclick:()=>choose(u.id)},
+        h("span",{class:"pav"},((u.name||"?").trim()[0]||"?").toUpperCase()),
+        h("span",{class:"ptx"},h("b",{},u.name),
+          h("span",{class:"pamt "+s.cls},s.amt?s.amt+" ":"",h("small",{},s.lbl)),
+          h("span",{class:"sub"},(u.tenantName||"No tenant added")+(s.i.rent?" \u00b7 "+money(s.i.rent)+" per month":"")),
+          u.address?h("span",{class:"sub"},u.address):null,
+          h("span",{class:"sub"},n+" item"+(n===1?"":"s")))),
+      (s.i.set||tp)?h("div",{class:"pacts"},
+        s.i.set?h("button",{class:"btn",type:"button",onclick:()=>openRent(u)},"Record rent"):null,
+        tp?h("a",{class:"btn soft",href:"tel:"+tp},ico("call"),"Call"):null,
+        tp?h("a",{class:"btn wa",href:"https://wa.me/"+tp.slice(1)+(s.i.bal>0?"?text="+encodeURIComponent(dueMsg(u,s.i.bal)):""),target:"_blank",rel:"noopener"},ico("wa"),"WhatsApp"):null):null);
   });
   if(!q||"godown".includes(q))cards.push(h("button",{class:"pcard",onclick:()=>choose("godown")},h("b",{},"Godown"),h("div",{class:"sub"},cnt("godown")+" vacant item"+(cnt("godown")===1?"":"s")+" in storage")));
   if(!units.length&&db&&!q)cards.push(h("div",{class:"empty",style:"grid-column:1/-1"},"No properties yet. Tap + to add your first property."));
@@ -524,7 +1927,7 @@ function renderEditor(u){
   const f=h("form",{onsubmit:e=>{
     e.preventDefault();
     const d=new FormData(f),g=k=>(d.get(k)||"").trim();
-    const rec={name:g("name"),address:g("address"),rent:Math.max(0,Number(d.get("rent"))||0),start:g("start"),ownerName:g("ownerName"),ownerPhone:normPhone(g("ownerPhone")),tenantName:g("tenantName"),tenantPhone:normPhone(g("tenantPhone"))};
+    const rec={name:g("name"),address:g("address"),rentMode:g("rentMode")==="item"?"item":"package",rent:Math.max(0,Number(d.get("rent"))||0),start:g("start"),ownerName:g("ownerName"),ownerPhone:normPhone(g("ownerPhone")),tenantName:g("tenantName"),tenantPhone:normPhone(g("tenantPhone"))};
     if(!rec.name)return;
     const m=edit;edit=null;render();
     if(m==="add")run(async()=>{const x=await db.collection("units").add(Object.assign(rec,{created:Date.now()}));choose(x.id)});
@@ -532,14 +1935,17 @@ function renderEditor(u){
   }},
     fld("name","Building / property name","Sunrise Apartments, Flat 4B"),
     fld("address","Address","Street, area, city"),
-    fld("rent","Monthly rent (\u20b9)","","number"),
-    fld("start","Rent starts from","","month"),
+    h("label",{},"How is rent charged here?",h("select",{name:"rentMode",onchange:e=>{const it=e.target.value==="item";f.querySelectorAll(".pk").forEach(x=>x.hidden=it)}},
+      h("option",{value:"package"},"One package price for this tenant"),h("option",{value:"item"},"Per item (set rent on each item)"))),
+    Object.assign(fld("rent","Package rent per month (\u20b9)","","number"),{className:"pk"}),
+    Object.assign(fld("start","Rent starts from","","month"),{className:"pk"}),
     fld("ownerName","Owner name"),fld("ownerPhone","Owner phone","+91 98765 43210","tel"),
     fld("tenantName","Tenant name"),fld("tenantPhone","Tenant phone","+91 98765 43210","tel"),
     h("p",{class:"hint"},"Phone numbers without a country code are saved as +91 (India). For a new tenant, change 'Rent starts from' to their first month."),
     h("button",{class:"btn",type:"submit"},edit==="add"?"Add property":"Save changes"),
     h("button",{class:"btn ghost",type:"button",onclick:()=>{edit=null;render()}},"Cancel"));
   f.elements.name.required=true;
+  f.elements.rentMode.value=v.rentMode==="item"?"item":"package";f.querySelectorAll(".pk").forEach(x=>x.hidden=f.elements.rentMode.value==="item");
   box.replaceChildren(h("div",{class:"panel"},h("h2",{class:"ftitle"},edit==="add"?"New property":"Edit property"),f));
   f.elements.name.focus();
 }
@@ -560,7 +1966,7 @@ function renderFurn(u){
   renderMove();renderHist();
   $("list").replaceChildren(panelOf(my.map(i=>{
     const e=isElec(i),sv=D.services.filter(x=>x.itemId===i.id),last=sv.map(x=>x.date||"").sort().pop();
-    const meta=[i.model,i.installed?(u.godown?"In godown since ":"Installed ")+fmtD(i.installed):null,e&&last?"Last service "+fmtD(last):null,e&&sv.length?"Service spend "+money(S(sv,"cost")):null].filter(Boolean).join(" \u00b7 ");
+    const meta=[i.model,Number(i.rent)>0?money(i.rent)+" per month":null,i.installed?(u.godown?"In godown since ":"Installed ")+fmtD(i.installed):null,e&&last?"Last service "+fmtD(last):null,e&&sv.length?"Service spend "+money(S(sv,"cost")):null].filter(Boolean).join(" \u00b7 ");
     return h("div",{class:"item"},
       h("div",{},h("b",{},i.name),i.qty>1?" x"+i.qty:"",e?h("span",{class:"tagel"},"Appliance"):null),
       del("items",i,i.name),
@@ -568,6 +1974,7 @@ function renderFurn(u){
       h("div",{class:"acts",style:"grid-column:1/-1;margin-top:6px"},
         btn("History",()=>{histId=histId===i.id?null:i.id;render()}),
         btn("Move",()=>{moveId=i.id;histId=null;render()}),
+        btn(Number(i.rent)>0?"Change rent":"Set rent",()=>openItemRent(i)),
         e?btn("Service",()=>{pendItem=i.id;sec="maint";$("mdet").open=true;render()}):null));
   }),"No furniture or appliances here yet. Add the first item above."));
 }
@@ -603,35 +2010,45 @@ function renderHist(){
 function updHint(){
   const u=cur(),el=$("ahint");if(!u)return;
   const i=info(u),amt=Number($("amt").value)||0;
-  if(!amt){el.textContent=i.set?"Type any amount. The app shows how many months it covers.":"";return}
-  if(!i.set){el.textContent="Set the monthly rent and start month under Edit property to see the months covered.";return}
+  if(!amt){el.textContent=i.set?"Type any amount. The app shows how it settles the dues.":"";return}
+  if(!i.set){el.textContent=i.mode==="item"?"Set the monthly rent on the items placed here (Furniture tab, Set rent) to see dues.":"Set the monthly rent and start month under Edit property to see the months covered.";return}
+  if(i.mode==="item"){const left=r2(i.bal-amt);el.textContent=left>0?"After this payment "+money(left)+" will still be due.":left<0?"This leaves an advance of "+money(-left)+" (about "+Math.floor(-left/(i.rent||1))+" month of current rent).":"This clears all dues.";return}
   const prev=Math.floor(i.recv/u.rent),nw=Math.floor((i.recv+amt)/u.rent),cm=nw-prev,rem=i.recv+amt-nw*u.rent;
   el.textContent=cm>=1?"Covers "+cm+" month"+(cm>1?"s":"")+": "+fmtM(addM(u.start,prev))+(cm>1?" to "+fmtM(addM(u.start,nw-1)):"")+(rem>0?", plus "+money(rem)+" towards "+fmtM(addM(u.start,nw)):""):"Part payment: "+money(u.rent-rem)+" still left for "+fmtM(addM(u.start,prev));
 }
 function renderRent(u,i){
   const row=(l,v,c)=>h("div",{class:"ln"},h("span",{},l),h("span",{class:c||""},v));
-  const pl=(n,w)=>n+" "+w+(n===1?"":"s"),rows=[];
-  if(!i.set)rows.push(h("div",{class:"empty"},"Set the monthly rent and start month under Edit property to see dues and advance."));
+  const pl=(n,w)=>n+" "+w+(n===1?"":"s"),rows=[],item=i.mode==="item";
+  if(!i.set)rows.push(h("div",{class:"empty"},item?"Rent is charged per item here. Set the monthly rent on each item placed at this property (Furniture tab, Set rent).":"Set the monthly rent and start month under Edit property to see dues and advance."));
   else{
-    rows.push(row("Rent per month",money(u.rent)));rows.push(row("Rent starts from",fmtM(u.start)));
-    rows.push(row("Rent due so far ("+pl(i.n,"month")+")",money(i.accrued)));
+    if(item){
+      rows.push(row("Rent per month now ("+pl(i.items,"item")+")",money(i.rent)));
+      D.items.filter(x=>x.unitId===u.id&&Number(x.rent)>0).forEach(x=>rows.push(row("\u00a0\u00a0"+x.name+(x.qty>1?" x"+x.qty:""),money(x.rent))));
+      rows.push(row("Rent counted from",fmtM(i.first)));
+    }else{rows.push(row("Rent per month",money(u.rent)));rows.push(row("Rent starts from",fmtM(u.start)))}
+    rows.push(row("Rent due so far"+(item?"":" ("+pl(i.n,"month")+")"),money(i.accrued)));
     rows.push(row("Payments received",money(i.recv),"pos"));
-    rows.push(i.bal>0?row("Outstanding (about "+pl(Math.ceil(i.bal/u.rent),"month")+")",money(i.bal),"neg")
-      :i.bal<0?row("Advance (covers "+pl(Math.floor(-i.bal/u.rent),"more month")+")",money(-i.bal),"pos")
+    const m=i.rent||u.rent||1;
+    rows.push(i.bal>0?row("Outstanding"+(i.rent?" (about "+pl(Math.ceil(i.bal/m),"month")+")":""),money(i.bal),"neg")
+      :i.bal<0?row("Advance (covers "+pl(Math.floor(-i.bal/m),"more month")+")",money(-i.bal),"pos")
       :row("Balance","Fully paid up to date","pos"));
-    if(i.covered>=1)rows.push(row("Paid up to",fmtM(addM(u.start,i.covered-1))));
+    if(!item&&i.covered>=1)rows.push(row("Paid up to",fmtM(addM(u.start,i.covered-1))));
+    if(item)rows.push(h("p",{class:"hint"},"Each item is charged for every month it stays here, including the month it arrives and the month it leaves. Items in the godown are not charged."));
+    const nr=D.items.filter(x=>x.unitId===u.id&&!(Number(x.rent)>0)).length;
+    if(item&&nr)rows.push(h("p",{class:"hint"},pl(nr,"item")+" here "+(nr===1?"has":"have")+" no rent set, so "+(nr===1?"it is":"they are")+" not charged."));
   }
   $("rsum").replaceChildren(...rows);
   const chip=(t,a)=>h("button",{class:"chip",type:"button",onclick:()=>{$("amt").value=a;updHint()}},t);
   const ch=[];
-  if(i.set){[1,2,3,6].forEach(k=>ch.push(chip(pl(k,"month")+" "+money(u.rent*k),u.rent*k)));if(i.bal>0)ch.push(chip("Clear dues "+money(i.bal),i.bal))}
+  if(i.set){if(i.rent)[1,2,3,6].forEach(k=>ch.push(chip(pl(k,"month")+" "+money(i.rent*k),i.rent*k)));if(i.bal>0)ch.push(chip("Clear dues "+money(i.bal),i.bal))}
   $("achips").replaceChildren(...ch);
   updHint();
   const asc=of("payments",u).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.created||0)-(b.created||0));
   const cov={};let cum=0;
-  if(i.set)asc.filter(x=>(x.date||"")>=u.start+"-01").forEach(x=>{const a=Math.floor(cum/u.rent);cum+=Number(x.amount)||0;const b=Math.floor(cum/u.rent);cov[x.id]=b>a?"Covers "+fmtM(addM(u.start,a))+(b-a>1?" to "+fmtM(addM(u.start,b-1)):""):"Part payment"});
+  if(i.set&&!item)asc.filter(x=>(x.date||"")>=u.start+"-01").forEach(x=>{const a=Math.floor(cum/u.rent);cum+=Number(x.amount)||0;const b=Math.floor(cum/u.rent);cov[x.id]=b>a?"Covers "+fmtM(addM(u.start,a))+(b-a>1?" to "+fmtM(addM(u.start,b-1)):""):"Part payment"});
+  const from=i.first;
   $("rlist").replaceChildren(panelOf(asc.slice().reverse().map(x=>h("div",{class:"item"},
-    h("div",{},h("b",{},fmtD(x.date)),h("span",{class:"sub"},"  "+(x.mode||"Cash")+(u.start&&(x.date||"")<u.start+"-01"?" \u00b7 Earlier tenancy":""))),
+    h("div",{},h("b",{},fmtD(x.date)),h("span",{class:"sub"},"  "+(x.mode||"Cash")+(from&&(x.date||"")<from+"-01"?" \u00b7 Earlier tenancy":""))),
     h("div",{class:"ctl"},h("span",{class:"amt paid"},"+"+money(x.amount)),del("payments",x,"payment")),
     (cov[x.id]||x.note)?h("div",{class:"note"},[cov[x.id],x.note].filter(Boolean).join(" \u00b7 ")):null)),"No payments recorded yet. Record each amount when the tenant pays, for one month or several."));
 }
@@ -704,11 +2121,11 @@ nm.addEventListener("input",()=>{if(!touched)ck.checked=ELEC.test(nm.value)});
 ck.addEventListener("change",()=>{touched=true});
 $("f").addEventListener("submit",e=>{e.preventDefault();if(!db||!cur())return;const d=new FormData(e.target);
   const dt=d.get("installed")||today();
-  add("items",{name:d.get("name").trim(),model:d.get("model").trim(),qty:Math.max(1,parseInt(d.get("qty"))||1),elec:ck.checked,installed:dt,firstUnit:cur().id,firstName:cur().name,firstDate:dt});e.target.reset();$("f").installed.value=today();touched=false});
+  add("items",{name:d.get("name").trim(),model:d.get("model").trim(),qty:Math.max(1,parseInt(d.get("qty"))||1),rent:Math.max(0,Number(d.get("rent"))||0),elec:ck.checked,installed:dt,firstUnit:cur().id,firstName:cur().name,firstDate:dt});e.target.reset();$("f").installed.value=today();touched=false});
 $("f").installed.value=today();
 $("rf").date.value=today();
 $("rf").addEventListener("submit",e=>{e.preventDefault();if(!db||!cur())return;const d=new FormData(e.target);
-  add("payments",{amount:Number(d.get("amount")),mode:d.get("mode"),date:d.get("date"),note:d.get("note").trim()});e.target.amount.value="";e.target.note.value="";updHint()});
+  savePay(cur(),{amount:Number(d.get("amount")),mode:d.get("mode"),date:d.get("date"),note:d.get("note").trim()});e.target.amount.value="";e.target.note.value="";updHint()});
 $("amt").addEventListener("input",updHint);
 $("mf").date.value=today();
 $("mf").addEventListener("submit",e=>{e.preventDefault();const u=cur();if(!db||!u)return;const d=new FormData(e.target),it=D.items.find(x=>x.id===d.get("item"));if(!it)return;
@@ -765,13 +2182,13 @@ function dealMap(){const m={};RC().slice().sort(byDate).forEach(r=>{const k=r.de
 const dealBal=a=>r2(a[a.length-1].total-S(a,"received"));
 
 function renderBiz(){
-  $("bseg").replaceChildren(...[["rec","Receipts"],["day","Day book"],["books","Books"]].map(([k,t])=>h("button",{class:"tab","aria-pressed":bsec===k,onclick:()=>{bsec=k;render()}},t)));
-  $("brec").hidden=bsec!=="rec";$("bday").hidden=bsec!=="day";$("bbooks").hidden=bsec!=="books";
+  $("bseg").replaceChildren(...[["rec","Receipts"],["day","Day book"],["books","Books"],["card","Card"]].map(([k,t])=>h("button",{class:"tab","aria-pressed":bsec===k,onclick:()=>{bsec=k;render()}},t)));
+  $("brec").hidden=bsec!=="rec";$("bday").hidden=bsec!=="day";$("bcard").hidden=bsec!=="card";$("bbooks").hidden=bsec!=="books";
   const dl=dealMap();let pend=0;
   Object.values(dl).forEach(a=>{pend+=Math.max(0,dealBal(a))});
   pend=r2(pend);
   $("total").textContent="Pending "+money(pend);
-  if(bsec==="rec")renderReceipts(dl,pend);else if(bsec==="day")renderDay();else renderBooks(pend);
+  if(bsec==="rec")renderReceipts(dl,pend);else if(bsec==="day")renderDay();else if(bsec==="card")renderCard();else renderBooks(pend);
 }
 function rcCalc(){
   const b=r2($("rb").value),rate=Number($("rg").value)||0,gst=r2(b*rate/100),total=r2(b+gst);
@@ -815,8 +2232,8 @@ function renderReceipts(dl,pend){
     tile("Received this year",money(S(rcs.filter(r=>(r.date||"")>=f&&(r.date||"")<t),"received")),"good"),
     tile("Pending brokerage",money(pend),pend>0?"bad":""),
     tile("GST to pay",money(Math.max(0,r2(gstColl-gstPaid)))));
-  const key=JSON.stringify([P.name,P.phone,P.address,P.rera,P.gstin]);
-  if(pBuilt!==key){pBuilt=key;const e=$("bpf").elements;["name","phone","address","rera","gstin"].forEach(k=>{e[k].value=P[k]||""})}
+  const key=JSON.stringify([P.name,P.phone,P.address,P.rera,P.gstin,P.person,P.tagline,P.email]);
+  if(pBuilt!==key){pBuilt=key;const e=$("bpf").elements;["name","phone","address","rera","gstin","person","tagline","email"].forEach(k=>{e[k].value=P[k]||""})}
   $("bpd").querySelector("summary").textContent=P.name?"Business details: "+P.name:"Add your business details (printed on receipts)";
   $("clients").replaceChildren(...[...new Set(rcs.map(r=>r.client).filter(Boolean))].map(n=>h("option",{value:n})));
   if(!rgTouched&&!follow)$("rg").value=P.gstin?"18":"0";
@@ -948,22 +2365,271 @@ function renderRcpt(){
   const d=rcptData(r),{bal}=d;
   const lay=h("div",{class:"lay"},h("b",{},"Layout:"),...LAYOUTS.map(([k,t])=>h("button",{class:"tab","aria-pressed":rcLayout===k,type:"button",onclick:()=>{rcLayout=k;try{localStorage.setItem("rcLayout",k)}catch(e){}rcBuilt="";renderRcpt()}},t)));
   const bar=h("div",{class:"bar"},
-    h("button",{class:"btn",type:"button",onclick:()=>window.print()},"Save as PDF / Print"),
+    h("button",{class:"btn wa",type:"button",onclick:()=>shareRcptPdf(r,d)},ico("wa"),"Share PDF"),h("button",{class:"btn",type:"button",onclick:()=>saveRcptPdf(r,d)},"Download PDF"),h("button",{class:"btn soft",type:"button",onclick:()=>window.print()},"Print"),
     h("button",{class:"btn soft",type:"button",onclick:()=>{try{saveBlob(safeName("Receipt "+r.no.replace(/\//g,"-")+" "+r.client)+".docx",buildDocx(d,rcLayout))}catch(e){status("Could not make the Word file.",true)}}},"Download Word"),
-    h("a",{class:"btn wa",href:"https://wa.me/"+(r.phone?r.phone.slice(1):"")+"?text="+encodeURIComponent(rcptText(r,bal,P)),target:"_blank",rel:"noopener"},ico("wa"),"WhatsApp"),
-    navigator.share?h("button",{class:"btn soft",type:"button",onclick:()=>navigator.share({title:"Receipt "+r.no,text:rcptText(r,bal,P)}).catch(()=>{})},"Share"):null,
+    h("a",{class:"btn wa",href:"https://wa.me/"+(r.phone?r.phone.slice(1):"")+"?text="+encodeURIComponent(rcptText(r,bal,P)),target:"_blank",rel:"noopener"},ico("wa"),"Message only"),
     h("button",{class:"btn ghost",type:"button",onclick:()=>{rcId=null;render()}},"Close"));
   box.replaceChildren(bar,lay,rcptPaper(d,rcLayout));
   box.scrollTop=0;
+}
+let cardStyle=(()=>{try{return localStorage.getItem("cardStyle")}catch(e){return null}})()||"teal",cBuilt="";
+const CARDS=[["teal","Teal"],["classic","Classic"],["minimal","Minimal"]];
+const vEsc=s=>String(s||"").replace(/([\\,;])/g,"\\$1").replace(/\r?\n/g," ");
+function vcard(P){
+  const l=["BEGIN:VCARD","VERSION:3.0","FN:"+vEsc(P.person||P.name),"ORG:"+vEsc(P.name)];
+  if(P.phone)l.push("TEL;TYPE=CELL:"+P.phone);
+  if(P.email)l.push("EMAIL:"+vEsc(P.email));
+  if(P.address)l.push("ADR;TYPE=WORK:;;"+vEsc(P.address)+";;;;");
+  l.push("END:VCARD");return l.join("\n");
+}
+function qrData(text){
+  const q=new QRLIB.QRCode(-1,QRLIB.EC.L);q.addData(unescape(encodeURIComponent(text)));q.make();
+  const n=q.getModuleCount();let d="";
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+="M"+c+" "+r+"h1v1h-1z";
+  return {n,d};
+}
+function wrapTxt(s,max,lines){
+  const w=String(s||"").trim().split(/\s+/).filter(Boolean),out=[];let cur="";
+  for(const x of w){if(cur&&(cur+" "+x).length>max){out.push(cur);cur=x}else cur=cur?cur+" "+x:x}
+  if(cur)out.push(cur);
+  if(out.length>lines){const k=out.slice(0,lines);k[lines-1]=k[lines-1].replace(/[ ,]+$/,"")+"\u2026";return k}
+  return out;
+}
+function cardSvg(P,style){
+  const name=(P.name||"Your business name").slice(0,36),len=name.length,nm=len<=18?60:len<=24?50:len<=30?42:36;
+  const q=qrData(vcard(P)),T=(x,y,sz,fill,t,extra)=>'<text x="'+x+'" y="'+y+'" font-size="'+sz+'" fill="'+fill+'" '+(extra||"")+">"+X(t)+"</text>";
+  const contact=[P.phone?fmtPhone(P.phone):"",P.email||"",...wrapTxt(P.address,40,2),P.rera?"RERA "+P.rera:"",P.gstin?"GSTIN "+P.gstin:""].filter(Boolean).slice(0,5);
+  const SANS='font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif"',SERIF='font-family="Georgia, \'Times New Roman\', serif"';
+  const lines=(x,fill)=>{const y0=560-(contact.length-1)*40;return contact.map((t,i)=>T(x,y0+i*40,28,fill,t,SANS)).join("")};
+  const qr=(x,y,s,pad,box)=>(box?'<rect x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'" rx="16" fill="#fff"'+(box===2?' stroke="#cfc6b1" stroke-width="3"':"")+"/>":"")+'<g transform="translate('+(x+pad)+" "+(y+pad)+") scale("+((s-2*pad)/q.n)+')"><path d="'+q.d+'" fill="#111" shape-rendering="crispEdges"/></g>';
+  let body="";
+  if(style==="classic"){
+    body='<rect width="1050" height="600" fill="#fbf8f1"/><rect x="1.5" y="1.5" width="1047" height="597" fill="none" stroke="#d9d1bf" stroke-width="3"/><rect width="26" height="600" fill="#e8a33d"/>'+
+      (P.tagline?T(80,100,24,"#8a6a22",P.tagline.toUpperCase().slice(0,44),SANS+' font-weight="700" letter-spacing="4"'):"")+
+      T(80,180,nm,"#1b2a2e",name,SERIF+' font-weight="700"')+
+      (P.person?T(80,232,32,"#4a4a4a",P.person,SERIF+' font-style="italic"'):"")+
+      '<rect x="80" y="258" width="120" height="5" fill="#e8a33d"/>'+lines(80,"#222")+qr(790,330,230,16,2);
+  }else if(style==="minimal"){
+    const nl=wrapTxt(name,18,2),ns=Math.min(nm,56);let y=130;
+    body='<rect width="1050" height="600" fill="#fff"/><rect x="1.5" y="1.5" width="1047" height="597" fill="none" stroke="#ddd" stroke-width="3"/>'+
+      nl.map((t,k)=>T(70,y+k*(ns+10),ns,"#111",t,SANS+' font-weight="300"')).join("");
+    y+=(nl.length-1)*(ns+10)+46;
+    if(P.tagline){body+=T(70,y,22,"#777",P.tagline.toUpperCase().slice(0,48),SANS+' letter-spacing="4"');y+=18}
+    body+='<rect x="70" y="'+y+'" width="70" height="5" fill="#111"/>';y+=52;
+    if(P.person)body+=T(70,y,32,"#222",P.person,SANS);
+    body+=lines(70,"#333")+qr(800,50,200,0,0);
+  }else{
+    body='<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f5c63"/><stop offset="1" stop-color="#0b3b40"/></linearGradient></defs><rect width="1050" height="600" fill="url(#g)"/>'+
+      '<rect x="60" y="56" width="110" height="110" rx="28" fill="#e8a33d"/>'+T(115,134,62,"#3a2600",(name[0]||"?").toUpperCase(),SANS+' font-weight="700" text-anchor="middle"')+
+      T(60,238,nm,"#fff",name,SANS+' font-weight="700"')+
+      (P.person?T(60,286,34,"#fff",P.person,SANS+' opacity=".95"'):"")+
+      (P.tagline?T(60,P.person?326:286,28,"#cfe5e6",P.tagline.slice(0,52),SANS):"")+
+      lines(60,"#fff")+qr(790,330,230,16,1);
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="600" viewBox="0 0 1050 600">'+body+"</svg>";
+}
+const svgUrl=s=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s);
+function cardPng(P,style){
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    img.onload=()=>{const c=document.createElement("canvas");c.width=2100;c.height=1200;c.getContext("2d").drawImage(img,0,0,2100,1200);c.toBlob(b=>b?res(b):rej(new Error("png")),"image/png")};
+    img.onerror=()=>rej(new Error("svg"));img.src=svgUrl(cardSvg(P,style));
+  });
+}
+const cardText=P=>[P.name,P.person,P.tagline,P.phone?"Phone: "+fmtPhone(P.phone):"",P.email,P.address,P.rera?"RERA No.: "+P.rera:""].filter(Boolean).join("\n");
+async function shareCard(P){
+  try{
+    const blob=await cardPng(P,cardStyle),file=new File([blob],"Visiting card.png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:P.name,text:cardText(P)});return}catch(e){if(e&&e.name==="AbortError")return}
+    }
+    saveBlob("Visiting card "+safeName(P.name)+".png",blob);status("Card saved as an image. Attach it in WhatsApp.");
+  }catch(e){status("Could not make the card image.",true)}
+}
+async function saveCard(P){
+  try{saveBlob("Visiting card "+safeName(P.name)+".png",await cardPng(P,cardStyle))}catch(e){status("Could not make the card image.",true)}
+}
+async function prepCards(P){
+  const url=svgUrl(cardSvg(P,cardStyle)),imgs=Array.from({length:10},()=>h("img",{src:url,alt:""}));
+  $("cardprint").replaceChildren(...imgs);
+  await Promise.all(imgs.map(i=>i.decode().catch(()=>{})));
+}
+async function printCards(P){
+  await prepCards(P);
+  document.body.classList.add("pcard-print");
+  const done=()=>{document.body.classList.remove("pcard-print");$("cardprint").replaceChildren()};
+  window.addEventListener("afterprint",done,{once:true});
+  window.print();
+}
+function showQr(P){
+  const q=qrData(vcard(P));
+  const svg=h("div",{style:"width:min(78vw,320px);background:#fff;padding:14px;border-radius:14px"});
+  svg.innerHTML='<svg viewBox="0 0 '+q.n+" "+q.n+'" width="100%" shape-rendering="crispEdges"><path d="'+q.d+'" fill="#111"/></svg>';
+  openSheet([h("h2",{},"Scan to save my contact"),svg,h("div",{class:"sub"},"Open the phone camera and point it here."),h("button",{class:"btn",type:"button",onclick:closeSheet},"Close")],"mid");
+}
+function renderCard(){
+  const P=PRO(),box=$("bcard"),key=JSON.stringify([P,cardStyle]);
+  if(key===cBuilt)return;cBuilt=key;
+  const toDetails=()=>{bsec="rec";render();const d=$("bpd");d.open=true;try{d.scrollIntoView({behavior:"smooth"})}catch(e){}};
+  if(!P.name){box.replaceChildren(h("div",{class:"panel"},h("h2",{class:"ftitle"},"Your visiting card"),h("p",{class:"sub"},"Add your business details first. The card is made from them."),btn("Add business details",toDetails)));return}
+  box.replaceChildren(
+    h("div",{class:"panel"},h("img",{class:"cardimg",src:svgUrl(cardSvg(P,cardStyle)),alt:"Your visiting card"}),
+      (!P.person||!P.tagline)?h("p",{class:"hint",style:"margin-top:10px"},"Add your name and a tagline in Business details to show them on the card."):null),
+    h("div",{},h("div",{class:"lbl2"},"CARD STYLE"),h("div",{class:"stats"},...CARDS.map(([k,t])=>h("button",{class:"chip",type:"button","aria-pressed":cardStyle===k,onclick:()=>{cardStyle=k;try{localStorage.setItem("cardStyle",k)}catch(e){}render()}},t)))),
+    h("div",{class:"cacts"},
+      h("button",{class:"btn wa",type:"button",onclick:()=>shareCard(P)},ico("wa"),"Share card"),
+      h("button",{class:"btn soft",type:"button",onclick:()=>saveCard(P)},"Save as image"),
+      h("button",{class:"btn soft",type:"button",onclick:()=>showQr(P)},"Show QR code to scan"),
+      h("button",{class:"btn soft",type:"button",onclick:()=>printCards(P)},"Print sheet of 10 cards (PDF)"),
+      h("a",{class:"btn ghost",href:"https://wa.me/?text="+encodeURIComponent(cardText(P)),target:"_blank",rel:"noopener"},"Send details as a message"),
+      h("button",{class:"btn ghost",type:"button",onclick:toDetails},"Edit business details")));
+}
+/* ---- receipt as a real PDF file (A4 image page, shares from the phone) ---- */
+function rcptSvg(d,lay){
+  const {r}=d,W=1240,M=100,F='font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif"',NAVY="#17365d";
+  const o=['<rect width="1240" height="1754" fill="#fff"/>'];
+  const T=(x,y,sz,t,p={})=>o.push('<text x="'+x+'" y="'+y+'" font-size="'+sz+'" fill="'+(p.f||"#111")+'"'+(p.b?' font-weight="700"':"")+(p.a?' text-anchor="'+p.a+'"':"")+(p.ls?' letter-spacing="'+p.ls+'"':"")+">"+X(t)+"</text>");
+  const R=(x,y,w,h2,fill,extra)=>o.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h2+'" fill="'+fill+'"'+(extra||"")+"/>");
+  const rows=(y0,rh,zebra,sz)=>{
+    d.rows.forEach((x,k)=>{const yy=y0+k*rh;
+      if(zebra&&k%2)R(M,yy,W-2*M,rh,"#f3f6fa");
+      if(x[2]&&zebra)R(M,yy,W-2*M,rh,"#dce6f2");
+      if(!zebra&&x[2])R(M,yy,W-2*M,rh,"#f2f2f2");
+      if(!zebra&&k)o.push('<line x1="'+M+'" y1="'+yy+'" x2="'+(W-M)+'" y2="'+yy+'" stroke="#999" stroke-width="2"/>');
+      T(M+22,yy+rh*0.68,sz,x[0],{b:x[2]});T(W-M-22,yy+rh*0.68,sz,x[1],{b:x[2],a:"end"})});
+    if(!zebra)o.push('<rect x="'+M+'" y="'+y0+'" width="'+(W-2*M)+'" height="'+d.rows.length*rh+'" fill="none" stroke="#444" stroke-width="3"/>');
+    return y0+d.rows.length*rh;
+  };
+  const para=(x,y0,maxc,sz,lh)=>{
+    const ch=[];d.segs.forEach(s=>[...String(s[0])].forEach(c=>ch.push([c,!!s[1]])));
+    const words=[];let cur=[];ch.forEach(c=>{if(/\s/.test(c[0])){if(cur.length)words.push(cur);cur=[]}else cur.push(c)});if(cur.length)words.push(cur);
+    const lines=[];let ln=[],len=0;words.forEach(w=>{if(ln.length&&len+1+w.length>maxc){lines.push(ln);ln=[];len=0}ln.push(w);len+=(len?1:0)+w.length});if(ln.length)lines.push(ln);
+    lines.forEach((l,k)=>{let s="",bold=null,buf="";const flush=()=>{if(buf)s+="<tspan"+(bold?' font-weight="700"':"")+' xml:space="preserve">'+X(buf)+"</tspan>";buf=""};
+      l.forEach((w,wi)=>{[...(wi?[[" ",false]]:[]),...w].forEach(c=>{if(bold!==c[1]){flush();bold=c[1]}buf+=c[0]})});flush();
+      o.push('<text x="'+x+'" y="'+(y0+k*lh)+'" font-size="'+sz+'" fill="#111">'+s+"</text>")});
+    return y0+lines.length*lh;
+  };
+  const tail=y=>{
+    if(d.note){T(M,y,24,d.note,{f:"#444"});y+=50}
+    T(W-M,y+60,26,"For "+d.sigName,{a:"end"});T(W-M,y+190,24,"Authorised signatory",{a:"end"});
+  };
+  let y;
+  if(lay==="compact"){
+    T(M,130,42,d.name,{b:1});d.lines.forEach((t,k)=>T(M,172+k*32,22,t,{f:"#333"}));
+    T(W-M,120,28,"RECEIPT",{b:1,a:"end"});T(W-M,160,24,d.r.no,{a:"end"});T(W-M,196,24,fmtD(d.r.date),{a:"end"});
+    y=172+d.lines.length*32+10;R(M,y,W-2*M,5,"#111");y+=60;
+    d.kv.forEach(k=>{T(M,y,24,k[0],{f:"#555"});wrapTxt(k[1],52,2).forEach((t,i)=>T(M+260,y+i*34,26,t));y+=46+(wrapTxt(k[1],52,2).length-1)*34});
+    y+=20;T(M,y,38,"Received "+money(d.r.received),{b:1});T(M,y+44,24,d.words,{f:"#444"});y+=100;
+    y=rows(y,50,false,26)+40;tail(y);
+  }else if(lay==="modern"){
+    const bh=Math.max(250,190+d.lines.length*32),dy=bh-250;R(0,0,W,bh,NAVY);T(M,115,48,d.name,{b:1,f:"#fff"});d.lines.forEach((t,k)=>T(M,160+k*32,23,t,{f:"#d6e2f2"}));
+    T(W-M,100,30,"RECEIPT",{b:1,f:"#fff",a:"end",ls:6});
+    T(M,320+dy,26,"Receipt no.: "+d.r.no+"     Date: "+fmtD(d.r.date),{f:"#333"});
+    R(M,355+dy,W-2*M,175,"#eaf1f9");R(M,355+dy,14,175,NAVY);
+    T(M+44,402+dy,24,"Amount received",{f:"#445566"});T(M+44,478+dy,72,money(d.r.received),{b:1,f:NAVY});T(M+44,516+dy,24,d.words,{f:"#334455"});
+    y=590+dy;d.kv.forEach(k=>{T(M,y,24,k[0],{f:"#555"});wrapTxt(k[1],52,2).forEach((t,i)=>T(M+260,y+i*34,26,t));y+=46+(wrapTxt(k[1],52,2).length-1)*34});
+    y=rows(y+20,56,true,27)+40;tail(y);
+  }else{
+    T(W/2,170,50,d.name,{b:1,a:"middle"});d.lines.forEach((t,k)=>T(W/2,215+k*34,25,t,{f:"#333",a:"middle"}));
+    y=215+d.lines.length*34+30;R(M,y,W-2*M,4,"#111");T(W/2,y+58,36,"BROKERAGE RECEIPT",{b:1,a:"middle"});R(M,y+90,W-2*M,4,"#111");y+=170;
+    T(M,y,28,"Receipt no.: "+d.r.no);T(W-M,y,28,"Date: "+fmtD(d.r.date),{a:"end"});
+    y=para(M,y+80,58,29,46)+30;y=rows(y,58,false,28)+40;tail(y);
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1754" viewBox="0 0 1240 1754" '+F+">"+o.join("")+"</svg>";
+}
+function pdfFromJpeg(jpg,w,h2){
+  const enc=new TextEncoder(),parts=[],offs=[];let pos=0;
+  const put=u=>{parts.push(u);pos+=u.length};
+  put(new Uint8Array([0x25,0x50,0x44,0x46,0x2d,0x31,0x2e,0x34,0x0a,0x25,0xe2,0xe3,0xcf,0xd3,0x0a]));
+  const obj=(n,body)=>{offs[n]=pos;put(enc.encode(n+" 0 obj\n"));body.forEach(b=>put(typeof b==="string"?enc.encode(b):b));put(enc.encode("\nendobj\n"))};
+  const content="q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+  obj(1,["<< /Type /Catalog /Pages 2 0 R >>"]);
+  obj(2,["<< /Type /Pages /Kids [3 0 R] /Count 1 >>"]);
+  obj(3,["<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>"]);
+  obj(4,["<< /Type /XObject /Subtype /Image /Width "+w+" /Height "+h2+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpg.length+" >>\nstream\n",jpg,"\nendstream"]);
+  obj(5,["<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream"]);
+  const xs=pos;let x="xref\n0 6\n0000000000 65535 f \n";for(let n=1;n<=5;n++)x+=String(offs[n]).padStart(10,"0")+" 00000 n \n";
+  put(enc.encode(x+"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xs+"\n%%EOF\n"));
+  return new Blob(parts,{type:"application/pdf"});
+}
+function rcptPdf(d,lay){
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    img.onload=()=>{const c=document.createElement("canvas");c.width=1240;c.height=1754;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,1240,1754);g.drawImage(img,0,0,1240,1754);
+      c.toBlob(async b=>{if(!b)return rej(new Error("jpg"));res(pdfFromJpeg(new Uint8Array(await b.arrayBuffer()),1240,1754))},"image/jpeg",0.93)};
+    img.onerror=()=>rej(new Error("svg"));img.src=svgUrl(rcptSvg(d,lay));
+  });
+}
+const pdfName=r=>safeName("Receipt "+r.no.replace(/\//g,"-")+" "+r.client)+".pdf";
+async function saveRcptPdf(r,d){
+  try{saveBlob(pdfName(r),await rcptPdf(d,rcLayout));status("PDF saved. Attach it in WhatsApp or email.")}catch(e){status("Could not make the PDF.",true)}
+}
+async function shareRcptPdf(r,d){
+  try{
+    const blob=await rcptPdf(d,rcLayout),file=new File([blob],pdfName(r),{type:"application/pdf"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:"Receipt "+r.no,text:"Brokerage receipt "+r.no+" from "+d.name});return}catch(e){if(e&&e.name==="AbortError")return}
+    }
+    saveBlob(pdfName(r),blob);status("PDF saved. This phone cannot share files directly, so attach it in WhatsApp from your downloads.");
+  }catch(e){status("Could not make the PDF.",true)}
+}
+/* ---- Tally and other software ---- */
+const TDEF={cash:"Cash",bank:"Bank Account",rent:"Furniture Rental Income",brok:"Brokerage Income",inc:"Other Income",exp:"General Expenses",maint:"Repairs and Maintenance",gstout:"Output GST",gstpay:"GST Payable"};
+const TLBL={cash:"Cash ledger",bank:"Bank / UPI ledger",rent:"Furniture rental income",brok:"Brokerage income",inc:"Other income",exp:"Default expense",maint:"Repairs and maintenance",gstout:"Output GST",gstpay:"GST payable"};
+const tmap=()=>{let s={};try{s=JSON.parse(localStorage.getItem("tallyMap")||"{}")}catch(e){}return Object.assign({},TDEF,s)};
+function vouchers(rows){
+  const T=tmap(),out=[];
+  rows.forEach(x=>{
+    const ml=(!x.mode||/cash/i.test(x.mode))?T.cash:T.bank,amt=r2(x.inn>0?x.inn:x.out);if(!(amt>0))return;
+    const narr=[x.type,x.what,x.ref].filter(Boolean).join(" | ");
+    if(x.inn>0){
+      const inc=x.type==="Rent received"?T.rent:x.type==="Brokerage received"?T.brok:T.inc,gst=r2(x.gst||0);
+      out.push({d:x.d,type:"Receipt",no:x.type==="Brokerage received"?(x.ref||"").split(" / ")[0]:"",narr,ml,lines:[[ml,-amt],...(gst>0?[[inc,r2(amt-gst)],[T.gstout,gst]]:[[inc,amt]])],dr:ml,cr:gst>0?inc+" + "+T.gstout:inc,amt});
+    }else{
+      const ex=x.type==="Maintenance"?T.maint:x.kind==="gstpaid"?T.gstpay:(x.cat||T.exp);
+      out.push({d:x.d,type:"Payment",no:"",narr,ml,lines:[[ex,-amt],[ml,amt]],dr:ex,cr:ml,amt});
+    }
+  });
+  return out;
+}
+const tDate=d=>(d||"").replace(/-/g,"");
+function tallyVouchersXml(v){
+  const body=v.map(x=>'<TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER VCHTYPE="'+x.type+'" ACTION="Create" OBJVIEW="Accounting Voucher View"><DATE>'+tDate(x.d)+"</DATE><VOUCHERTYPENAME>"+x.type+"</VOUCHERTYPENAME>"+(x.no?"<VOUCHERNUMBER>"+X(x.no)+"</VOUCHERNUMBER>":"")+"<NARRATION>"+X(x.narr)+"</NARRATION><PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW>"+
+    x.lines.map(l=>"<ALLLEDGERENTRIES.LIST><LEDGERNAME>"+X(l[0])+"</LEDGERNAME><ISDEEMEDPOSITIVE>"+(l[1]<0?"Yes":"No")+"</ISDEEMEDPOSITIVE><AMOUNT>"+l[1].toFixed(2)+"</AMOUNT></ALLLEDGERENTRIES.LIST>").join("")+"</VOUCHER></TALLYMESSAGE>").join("\n");
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>\n'+body+"\n</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>\n";
+}
+function tallyMastersXml(v){
+  const T=tmap(),seen={};
+  const parent=n=>n===T.cash?"Cash-in-Hand":n===T.bank?"Bank Accounts":[T.rent,T.brok,T.inc].includes(n)?"Indirect Incomes":(n===T.gstout||n===T.gstpay)?"Duties &amp; Taxes":"Indirect Expenses";
+  v.forEach(x=>x.lines.forEach(l=>{seen[l[0]]=1}));
+  const body=Object.keys(seen).map(n=>'<TALLYMESSAGE xmlns:UDF="TallyUDF"><LEDGER NAME="'+X(n)+'" ACTION="Create"><NAME.LIST><NAME>'+X(n)+"</NAME></NAME.LIST><PARENT>"+parent(n)+"</PARENT></LEDGER></TALLYMESSAGE>").join("\n");
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>All Masters</REPORTNAME></REQUESTDESC><REQUESTDATA>\n'+body+"\n</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>\n";
+}
+function tallyCsv(v){
+  const lines=[["Date","Voucher type","Voucher no","Debit ledger","Credit ledger","Amount","Narration"],...v.map(x=>[x.d,x.type,x.no,x.dr,x.cr,x.amt,x.narr])];
+  return "\ufeff"+lines.map(l=>l.map(csvCell).join(",")).join("\r\n")+"\r\n";
+}
+function openTally(rows){
+  const m=tmap(),inputs={};
+  const fld=k=>{inputs[k]=h("input",{value:m[k],onchange:()=>{const s={};Object.keys(TDEF).forEach(z=>{if(inputs[z].value.trim())s[z]=inputs[z].value.trim()});try{localStorage.setItem("tallyMap",JSON.stringify(s))}catch(e){}}});return h("label",{},TLBL[k],inputs[k])};
+  const go=(name,mk,type)=>()=>{const v=vouchers(rows);if(!v.length){status("No entries in this period to export.",true);return}saveBlob(name,new Blob([mk(v)],{type}))};
+  openSheet([
+    h("div",{},h("h2",{},"Tally and other software"),h("div",{class:"sub"},"Exports the entries shown in the Day book ("+rows.length+" entries). Check the ledger names match your Tally ledgers.")),
+    h("button",{class:"btn",type:"button",onclick:go("Tally 1 ledgers.xml",tallyMastersXml,"application/xml")},"1. Ledgers file (Tally XML)"),
+    h("button",{class:"btn",type:"button",onclick:go("Tally 2 vouchers.xml",tallyVouchersXml,"application/xml")},"2. Vouchers file (Tally XML)"),
+    h("button",{class:"btn soft",type:"button",onclick:go("Vouchers debit credit.csv",tallyCsv,"text/csv;charset=utf-8")},"Debit / Credit CSV (any software)"),
+    h("details",{},h("summary",{style:"font-weight:650;cursor:pointer;padding:8px 0"},"Ledger names (change if yours differ)"),h("div",{style:"display:grid;gap:8px;margin-top:6px"},...Object.keys(TDEF).filter(k=>!["gstout","gstpay"].includes(k)).map(fld))),
+    h("p",{class:"hint"},"In Tally, import file 1 first, then file 2 (Gateway of Tally > Import). Try it on a test company first and ask your CA to confirm ledger groups."),
+    h("button",{class:"btn ghost",type:"button",onclick:closeSheet},"Close")]);
 }
 /* ---- day book ---- */
 function ledger(){
   const o=[],un=id=>id?locName(id):"",add=x=>o.push(Object.assign({inn:0,out:0,gst:0,mode:"",ref:"",cat:""},x));
   D.payments.forEach(x=>add({d:x.date,sec:"Rental",type:"Rent received",what:"Rent - "+un(x.unitId)+(x.note?" ("+x.note+")":""),cat:"Rent",mode:x.mode||"",inn:Number(x.amount)||0,c:x.created}));
   D.services.forEach(x=>{if(Number(x.cost)>0)add({d:x.date,sec:"Rental",type:"Maintenance",what:(x.itemName||"Appliance")+" - "+(x.work||"service")+(x.unitName?" ("+x.unitName+")":""),cat:"Maintenance",out:Number(x.cost),c:x.created})});
-  D.books.forEach(x=>{if(x.kind==="income"||x.kind==="expense")add({d:x.date,sec:"Rental",type:KINDS[x.kind],what:x.title+(x.unitId?" ("+un(x.unitId)+")":""),inn:x.kind==="income"?Number(x.amount)||0:0,out:x.kind==="expense"?Number(x.amount)||0:0,c:x.created})});
+  D.books.forEach(x=>{if(x.kind==="income"||x.kind==="expense")add({d:x.date,sec:"Rental",type:KINDS[x.kind],what:x.title+(x.unitId?" ("+un(x.unitId)+")":""),inn:x.kind==="income"?Number(x.amount)||0:0,out:x.kind==="expense"?Number(x.amount)||0:0,c:x.created,kind:x.kind})});
   RC().forEach(r=>add({d:r.date,sec:"Business",type:"Brokerage received",what:r.client+" - "+r.prop,cat:"Brokerage",mode:r.mode||"",ref:r.no+(r.ref?" / "+r.ref:""),inn:Number(r.received)||0,gst:gstSplit(r).gst,c:r.created}));
-  D.bizbooks.forEach(x=>{if(["income","expense","gstpaid"].includes(x.kind))add({d:x.date,sec:"Business",type:KINDS[x.kind],what:x.title,cat:x.cat||(x.kind==="gstpaid"?"GST":""),inn:x.kind==="income"?Number(x.amount)||0:0,out:x.kind==="income"?0:Number(x.amount)||0,c:x.created})});
+  D.bizbooks.forEach(x=>{if(["income","expense","gstpaid"].includes(x.kind))add({d:x.date,sec:"Business",type:KINDS[x.kind],what:x.title,cat:x.cat||(x.kind==="gstpaid"?"GST":""),inn:x.kind==="income"?Number(x.amount)||0:0,out:x.kind==="income"?0:Number(x.amount)||0,c:x.created,kind:x.kind})});
   return o;
 }
 function dayRows(){
@@ -985,6 +2651,7 @@ function renderDay(){
   $("dtiles").replaceChildren(tile("Money in",money(inn),"good"),tile("Money out",money(out),out>0?"bad":""),tile(inn>=out?"Net surplus":"Net deficit",money(Math.abs(r2(inn-out)))));
   $("dacts").replaceChildren(
     btn("Download for Excel (CSV)",()=>saveBlob("Day book "+dper+" "+today()+".csv",new Blob([dayCsv(rows)],{type:"text/csv;charset=utf-8"}))),
+    btn("Tally and other software",()=>openTally(rows)),
     btn("Full backup (JSON)",()=>saveBlob("Property tracker backup "+today()+".json",new Blob([backupJson()],{type:"application/json"}))),
     btn("Add expense or other income",()=>{bsec="books";render();const f=$("bef");if(f){const dt=f.closest("details");if(dt)dt.open=true;try{f.scrollIntoView({behavior:"smooth"})}catch(e){}}}));
   const show=rows.slice().reverse().slice(0,300);
@@ -1057,7 +2724,7 @@ $("rcf").elements.client.addEventListener("input",e=>{
 });
 $("bpf").addEventListener("submit",e=>{
   e.preventDefault();if(!db)return;
-  const f=e.target.elements,rec={name:f.name.value.trim(),phone:normPhone(f.phone.value),address:f.address.value.trim(),rera:f.rera.value.trim(),gstin:f.gstin.value.trim().toUpperCase()};
+  const f=e.target.elements,rec={name:f.name.value.trim(),phone:normPhone(f.phone.value),address:f.address.value.trim(),rera:f.rera.value.trim(),gstin:f.gstin.value.trim().toUpperCase(),person:f.person.value.trim(),tagline:f.tagline.value.trim(),email:f.email.value.trim()};
   const P=D.bizprofile[0];
   run(()=>P?db.doc("bizprofile/"+P.id).update(rec):db.collection("bizprofile").add(rec)).then(ok=>{if(ok){$("bpd").open=false;status("Business details saved")}});
 });

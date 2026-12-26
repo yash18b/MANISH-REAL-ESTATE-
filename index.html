@@ -39,6 +39,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
 .head h2{font-size:1.2rem}.sub{color:var(--mute);font-size:.88rem}
 .badge{border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:650}
 .badge.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.badge.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:#8a5a00}
 .badge.good{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
 .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .person{display:grid;gap:10px}
@@ -156,6 +157,7 @@ details.add summary::after{flex:none}
 .paper .pt{text-align:center;font-weight:700;font-size:1.15rem;margin:16px 0 10px;padding:6px 0;border-top:2px solid #111;border-bottom:2px solid #111}
 .paper .pm{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:.95rem}
 .paper p{margin:0 0 14px}
+.paper .lq{margin:6px 0 4px}
 .paper .pg{border:1px solid #111;margin:14px 0}
 .paper .pr{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid #bbb}
 .paper .pr:first-child{border-top:0}
@@ -330,6 +332,8 @@ details.add summary::after{flex:none}
         <form id="bpf">
           <label>Business or your name<input name="name" required placeholder="Your business name"></label>
           <label>Your name (on visiting card)<input name="person" autocomplete="name"></label>
+          <label>Second phone (optional)<input name="phone2" type="tel"></label>
+          <label>UPI ID (adds a pay QR on the Letter receipt)<input name="upi" placeholder="name@bank" autocapitalize="off"></label>
           <label>Tagline (on visiting card)<input name="tagline" placeholder="Property consultant · Sales · Rentals"></label>
           <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
           <label>Phone<input name="phone" type="tel" placeholder="+91 98765 43210"></label>
@@ -345,7 +349,7 @@ details.add summary::after{flex:none}
           <label>Client name<input name="client" list="clients" required autocomplete="off"></label>
           <label>Client phone<input name="phone" type="tel" placeholder="+91 98765 43210"></label>
           <label>Property / deal details<input name="prop" required placeholder="2BHK Flat 304, Sunrise Apartments, Pune"></label>
-          <label>Deal type<select name="kind"><option>Sale</option><option>Purchase</option><option>Rent</option><option>Lease</option><option>Other</option></select></label>
+          <label>Deal type<select name="kind"><option>Sale</option><option>Purchase</option><option>Rent</option><option>Leave &amp; Licence</option><option>Lease</option><option>Other</option></select></label>
           <label>Deal value (&#8377;, optional)<input name="dealValue" id="rv" type="number" min="0" step="any" inputmode="decimal"></label>
           <label>Brokerage % (optional)<input name="pct" id="rpct" type="number" min="0" step="any" inputmode="decimal"></label>
           <label>Brokerage amount (&#8377;)<input name="brokerage" id="rb" type="number" min="1" step="any" required inputmode="decimal"></label>
@@ -356,6 +360,7 @@ details.add summary::after{flex:none}
           <label>Received via<select name="mode"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Cheque</option></select></label>
           <label>Payment reference (UPI ref, cheque no., optional)<input name="ref" autocomplete="off"></label>
           <label>Date received<input name="date" type="date" required></label>
+          <label>Description line (Letter receipt)<input name="desc" placeholder="Brokerage charges for 11 months"></label>
           <label>Note<input name="note" placeholder="Optional"></label>
           <button class="btn" type="submit">Save and show receipt</button>
         </form><datalist id="clients"></datalist>
@@ -1803,9 +1808,43 @@ function rentState(u){
   return {cls:"s-good",amt:"Paid",lbl:"all clear",i};
 }
 const dueMsg=(u,bal)=>"Hello"+(u.tenantName?" "+u.tenantName:"")+", rent of "+money(bal)+" for "+u.name+" is pending. Please pay at the earliest.";
+const isoD=d=>d.toISOString().slice(0,10);
+const addDays=(s,n)=>{const d=new Date(s+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return isoD(d)};
+const addMonths=(s,m)=>{const d=new Date(s+"T00:00:00Z"),day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+m);const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(day,last));return isoD(d)};
+const agMonths=u=>Math.max(1,Math.round(Number(u.agMonths)||11));
+const agEnd=u=>u&&u.agStart?addDays(addMonths(u.agStart,agMonths(u)),-1):"";
+const daysTo=s=>Math.round((new Date(s+"T00:00:00Z")-new Date(today()+"T00:00:00Z"))/864e5);
+const AGWARN=45,AGRED=15;
+function agState(u){
+  const end=agEnd(u);if(!end)return null;
+  const n=daysTo(end);
+  const txt=n<0?"expired "+(-n)+" day"+(n===-1?"":"s")+" ago":n===0?"ends today":n===1?"ends tomorrow":"ends in "+n+" days";
+  return {end,n,txt,cls:n<=AGRED?"bad":n<=AGWARN?"warn":"good"};
+}
+const agMsg=u=>{const a=agState(u),P=(typeof PRO==="function"?PRO():{})||{};
+  return "Hello"+(u.ownerName?" "+u.ownerName:"")+", the agreement for "+u.name+(u.tenantName?" with "+u.tenantName:"")+(a&&a.n<0?" ended on ":" ends on ")+fmtD(a&&a.end)+". Please let me know if you would like to renew it, so the new agreement can be arranged in time."+(P.name?" - "+P.name:"")};
+function agPanel(u){
+  const a=agState(u);
+  if(!a)return h("div",{class:"panel"},h("div",{class:"role"},"Rental agreement"),h("p",{class:"sub",style:"margin:6px 0 10px"},"No agreement dates added yet. Add them to get a reminder before it ends."),
+    h("button",{class:"btn soft",type:"button",onclick:()=>{edit="rename";render()}},"Add agreement dates"));
+  const op=normPhone(u.ownerPhone);
+  const renew=h("button",{class:"btn ghost",type:"button"},"Renewed");
+  let t;renew.addEventListener("click",()=>{
+    if(renew.dataset.a){clearTimeout(t);const ns=addDays(a.end,1),ne=addDays(addMonths(ns,agMonths(u)),-1);run(async()=>{await db.doc("units/"+u.id).update({agStart:ns});toast("Agreement renewed","Now runs until "+fmtD(ne))})}
+    else{renew.dataset.a="1";renew.textContent="Tap again to confirm";t=setTimeout(()=>{delete renew.dataset.a;renew.textContent="Renewed"},4000)}});
+  return h("div",{class:"panel"},
+    h("div",{style:"display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"},
+      h("div",{},h("div",{class:"role"},"Rental agreement"),h("b",{},"Last day: "+fmtD(a.end)),h("div",{class:"sub"},fmtD(u.agStart)+" to "+fmtD(a.end)+" \u00b7 "+agMonths(u)+" months")),
+      h("span",{class:"badge "+a.cls},a.txt)),
+    h("div",{class:"acts",style:"margin-top:10px"},...[
+      op&&a.n<=AGWARN?h("a",{class:"btn wa",href:"https://wa.me/"+op.slice(1)+"?text="+encodeURIComponent(agMsg(u)),target:"_blank",rel:"noopener"},ico("wa"),"Tell owner"):null,
+      a.n<=AGWARN?renew:null,
+      h("button",{class:"btn ghost",type:"button",onclick:()=>{edit="rename";render()}},"Edit dates")].filter(Boolean)));
+}
 function attention(){
   const o=[];
   units.forEach(u=>{const s=rentState(u);if(s.i.set&&s.i.bal>0)o.push({k:s.over?"bad":"warn",t:s.over?"Rent overdue":"Rent due",s:u.name+" \u00b7 "+money(s.i.bal),go:()=>{choose(u.id);sec="rent";render()}})});
+  units.forEach(u=>{const g=agState(u);if(g&&g.n<=AGWARN)o.push({k:g.cls==="bad"?"bad":"warn",t:g.n<0?"Agreement expired":"Agreement ending",s:u.name+" \u00b7 "+g.txt,go:()=>{choose(u.id);window.scrollTo(0,0);render()}})});
   Object.values(dealMap()).forEach(a=>{const b=dealBal(a);if(b>0.009){const r=a[a.length-1];o.push({k:"warn",t:"Brokerage pending",s:r.client+" \u00b7 "+money(b),go:()=>{mode="biz";bsec="rec";window.scrollTo(0,0);render()}})}});
   const t=today();
   D.items.forEach(it=>{
@@ -1886,7 +1925,8 @@ function renderHome(){
           h("span",{class:"pamt "+s.cls},s.amt?s.amt+" ":"",h("small",{},s.lbl)),
           h("span",{class:"sub"},(u.tenantName||"No tenant added")+(s.i.rent?" \u00b7 "+money(s.i.rent)+" per month":"")),
           u.address?h("span",{class:"sub"},u.address):null,
-          h("span",{class:"sub"},n+" item"+(n===1?"":"s")))),
+          h("span",{class:"sub"},n+" item"+(n===1?"":"s")),
+          (()=>{const g=agState(u);return g?h("span",{class:"sub",style:g.cls==="good"?"":"font-weight:700;color:var(--"+(g.cls==="bad"?"bad":"warn")+")"},"Agreement "+g.txt):null})())),
       (s.i.set||tp)?h("div",{class:"pacts"},
         s.i.set?h("button",{class:"btn",type:"button",onclick:()=>openRent(u)},"Record rent"):null,
         tp?h("a",{class:"btn soft",href:"tel:"+tp},ico("call"),"Call"):null,
@@ -1905,7 +1945,7 @@ function renderHead(u){
     h("div",{},h("h2",{},u.name),h("div",{class:"sub"},u.address||"No address added")),
     h("span",{class:"badge "+(i.bal>0?"bad":"good")},i.bal>0?"Outstanding "+money(i.bal):i.bal<0?"Advance "+money(-i.bal):"Rent up to date"));
   const msg=i.bal>0?"Hello"+(u.tenantName?" "+u.tenantName:"")+", rent of "+money(i.bal)+" for "+u.name+" is pending. Please pay at the earliest.":"";
-  $("people").replaceChildren(person("Owner",u.ownerName,u.ownerPhone,""),person("Tenant",u.tenantName,u.tenantPhone,msg));
+  $("people").replaceChildren(agPanel(u),person("Owner",u.ownerName,u.ownerPhone,(agState(u)&&agState(u).n<=AGWARN)?agMsg(u):""),person("Tenant",u.tenantName,u.tenantPhone,msg));
 }
 function person(role,name,phone,msg){
   const p=normPhone(phone);
@@ -1927,7 +1967,7 @@ function renderEditor(u){
   const f=h("form",{onsubmit:e=>{
     e.preventDefault();
     const d=new FormData(f),g=k=>(d.get(k)||"").trim();
-    const rec={name:g("name"),address:g("address"),rentMode:g("rentMode")==="item"?"item":"package",rent:Math.max(0,Number(d.get("rent"))||0),start:g("start"),ownerName:g("ownerName"),ownerPhone:normPhone(g("ownerPhone")),tenantName:g("tenantName"),tenantPhone:normPhone(g("tenantPhone"))};
+    const rec={name:g("name"),address:g("address"),rentMode:g("rentMode")==="item"?"item":"package",rent:Math.max(0,Number(d.get("rent"))||0),start:g("start"),ownerName:g("ownerName"),ownerPhone:normPhone(g("ownerPhone")),tenantName:g("tenantName"),tenantPhone:normPhone(g("tenantPhone")),agStart:g("agStart"),agMonths:Math.max(1,Math.round(Number(d.get("agMonths"))||11))};
     if(!rec.name)return;
     const m=edit;edit=null;render();
     if(m==="add")run(async()=>{const x=await db.collection("units").add(Object.assign(rec,{created:Date.now()}));choose(x.id)});
@@ -1941,6 +1981,7 @@ function renderEditor(u){
     Object.assign(fld("start","Rent starts from","","month"),{className:"pk"}),
     fld("ownerName","Owner name"),fld("ownerPhone","Owner phone","+91 98765 43210","tel"),
     fld("tenantName","Tenant name"),fld("tenantPhone","Tenant phone","+91 98765 43210","tel"),
+    fld("agStart","Agreement start date (for renewal reminder)","","date"),fld("agMonths","Agreement length (months)","11","number"),
     h("p",{class:"hint"},"Phone numbers without a country code are saved as +91 (India). For a new tenant, change 'Rent starts from' to their first month."),
     h("button",{class:"btn",type:"submit"},edit==="add"?"Add property":"Save changes"),
     h("button",{class:"btn ghost",type:"button",onclick:()=>{edit=null;render()}},"Cancel"));
@@ -2232,8 +2273,8 @@ function renderReceipts(dl,pend){
     tile("Received this year",money(S(rcs.filter(r=>(r.date||"")>=f&&(r.date||"")<t),"received")),"good"),
     tile("Pending brokerage",money(pend),pend>0?"bad":""),
     tile("GST to pay",money(Math.max(0,r2(gstColl-gstPaid)))));
-  const key=JSON.stringify([P.name,P.phone,P.address,P.rera,P.gstin,P.person,P.tagline,P.email]);
-  if(pBuilt!==key){pBuilt=key;const e=$("bpf").elements;["name","phone","address","rera","gstin","person","tagline","email"].forEach(k=>{e[k].value=P[k]||""})}
+  const key=JSON.stringify([P.name,P.phone,P.phone2,P.upi,P.address,P.rera,P.gstin,P.person,P.tagline,P.email]);
+  if(pBuilt!==key){pBuilt=key;const e=$("bpf").elements;["name","phone","phone2","upi","address","rera","gstin","person","tagline","email"].forEach(k=>{e[k].value=P[k]||""})}
   $("bpd").querySelector("summary").textContent=P.name?"Business details: "+P.name:"Add your business details (printed on receipts)";
   $("clients").replaceChildren(...[...new Set(rcs.map(r=>r.client).filter(Boolean))].map(n=>h("option",{value:n})));
   if(!rgTouched&&!follow)$("rg").value=P.gstin?"18":"0";
@@ -2255,11 +2296,11 @@ function renderReceipts(dl,pend){
 function rcptText(r,bal,P){
   return (P.name||"Brokerage receipt")+"\nReceipt "+r.no+" dated "+fmtD(r.date)+"\nReceived "+money(r.received)+" from "+r.client+" by "+(r.mode||"Cash")+" towards brokerage for "+r.prop+".\n"+(bal>0.009?"Balance pending: "+money(bal):"Brokerage fully received.")+"\nThank you."+(P.phone?"\n"+fmtPhone(P.phone):"");
 }
-const LAYOUTS=[["classic","Classic"],["compact","Compact"],["modern","Modern"]];
+const LAYOUTS=[["classic","Classic"],["compact","Compact"],["modern","Modern"],["letter","Letter"]];
 function rcptData(r){
   const P=PRO(),a=RC().filter(x=>(x.dealId||x.id)===(r.dealId||r.id)).sort(byDate);
   const idx=a.findIndex(x=>x.id===r.id),before=S(a.slice(0,Math.max(0,idx)),"received"),bal=r2(r.total-before-r.received);
-  const lines=[P.address,P.phone?"Phone: "+fmtPhone(P.phone):"",P.rera?"RERA No.: "+P.rera:"",P.gstin?"GSTIN: "+P.gstin:""].filter(Boolean);
+  const lines=[P.address,P.phone?"Phone: "+fmtPhone(P.phone)+(P.phone2?" / "+fmtPhone(P.phone2):""):"",P.rera?"RERA No.: "+P.rera:"",P.gstin?"GSTIN: "+P.gstin:""].filter(Boolean);
   const kind=(r.kind||"Sale").toLowerCase(),via=(r.mode||"Cash")+(r.ref?" (Ref: "+r.ref+")":""),words=inWords(r.received);
   const rows=[];
   if(r.dealValue)rows.push(["Deal value",money(r.dealValue)]);
@@ -2271,7 +2312,19 @@ function rcptData(r){
   rows.push(["Balance pending",bal>0.009?money(bal):"Nil",1]);
   const segs=[["Received with thanks from "],[r.client,1],[r.phone?" ("+fmtPhone(r.phone)+")":""],[", a sum of "],[money(r.received),1],[" ("+words+") by "+(r.mode||"Cash").toLowerCase()+(r.ref?" (Ref: "+r.ref+")":"")+", towards brokerage for the "+kind+" of "+r.prop+"."]];
   const kv=[["Received from",r.client+(r.phone?" ("+fmtPhone(r.phone)+")":"")],["Towards","Brokerage for "+kind+" of "+r.prop],["Paid via",via]];
-  return {P,r,before,bal,lines,rows,segs,kv,words,via,kind,name:P.name||"Your business name",sigName:P.name||"",note:r.note?"Note: "+r.note:""};
+  const lrows=[[r.desc||"Brokerage charges",money(r.brokerage)]];
+  if(r.gstRate)lrows.push(["GST @ "+r.gstRate+"%",money(r2(r.total-r.brokerage))]);
+  lrows.push(["Total Rs.",money(r.total),1]);
+  if(before+r.received<r.total-0.009){lrows.push(["Received",money(r2(before+r.received))]);lrows.push(["Balance pending",money(bal),1])}
+  const sale=/^(sale|purchase)$/i.test(r.kind||"");
+  const letter={to:r.client,sub:"Brokerage for "+kind+" \u2013 "+r.prop,
+    intro:sale?"We have completed the "+kind+" of the above property as per our agreed brokerage as follows:":"We have provided the above property on "+kind+" basis as per our agreed brokerage as follows:",
+    prop:r.prop,rows:lrows,words:inWords(r.total),upi:P.upi||"",who:P.person||P.name||""};
+  return {letter,P,r,before,bal,lines,rows,segs,kv,words,via,kind,name:P.name||"Your business name",sigName:P.name||"",note:r.note?"Note: "+r.note:""};
+}
+function upiQr(d){
+  const u=d.letter&&d.letter.upi;if(!u)return null;
+  try{return qrData("upi://pay?pa="+encodeURIComponent(u)+"&pn="+encodeURIComponent(d.name)+"&cu=INR")}catch(e){return null}
 }
 function rcptPaper(d,lay){
   const {r}=d,pl=t=>h("div",{class:"pl"},t);
@@ -2288,6 +2341,18 @@ function rcptPaper(d,lay){
     h("div",{class:"mb"},h("div",{class:"pm"},h("span",{},"Receipt no.: "+r.no),h("span",{},"Date: "+fmtD(r.date))),
       h("div",{class:"amtbox"},h("span",{},"Amount received"),h("b",{},money(r.received)),h("em",{},d.words)),
       kv,h("div",{class:"pg"},...d.rows.map(row)),note,sig));
+  if(lay==="letter"){
+    const L=d.letter,q=upiQr(d),qw=h("div",{class:"lq"});
+    if(q)qw.innerHTML='<svg viewBox="-2 -2 '+(q.n+4)+" "+(q.n+4)+'" width="130" height="130" shape-rendering="crispEdges"><rect x="-2" y="-2" width="'+(q.n+4)+'" height="'+(q.n+4)+'" fill="#fff"/><path d="'+q.d+'"/></svg><div class="pl" style="text-align:left">UPI ID: '+X(L.upi)+"</div>";
+    return h("div",{class:"paper l-letter"},
+      h("h2",{},d.name),...d.lines.map(pl),
+      h("div",{class:"pm",style:"margin-top:14px"},h("span",{},"Invoice no.: "+r.no),h("span",{},"Date: "+fmtD(r.date))),
+      h("p",{style:"margin:0"},"To,"),h("p",{},h("b",{},L.to)),h("p",{},"Sub: ",h("b",{},L.sub)),
+      h("p",{},"Dear Sir / Madam,"),h("p",{},L.intro),h("p",{},"Property: ",h("b",{},L.prop)),
+      h("div",{class:"pg"},h("div",{class:"pr ps"},h("span",{},"Descriptions"),h("span",{},"Amount")),...L.rows.map(row)),
+      h("p",{},"( In words: "+L.words+" )"),note,
+      h("p",{},"Thanking you,"),h("p",{style:"margin:0"},"Yours faithfully,"),qw,h("p",{style:"margin-top:8px"},"("+(L.who||d.sigName)+")"));
+  }
   return h("div",{class:"paper"},
     h("h2",{},d.name),...d.lines.map(pl),
     h("div",{class:"pt"},"Brokerage receipt"),
@@ -2320,6 +2385,17 @@ function docBody(d,lay){
     const meta=wPar(wRun("Receipt no.: "+r.no+"      Date: "+fmtD(r.date),{sz:10.5,c:"333333"}),{bf:160,af:100});
     const amt=wTbl([9638],[wCell(9638,wPar(wRun("Amount received",{sz:10,c:"445566"}),{af:0})+wPar(wRun(money(r.received),{b:1,sz:22,c:NAVY}),{af:0})+wPar(wRun(d.words,{sz:10,c:"334455"}),{af:0}),{shd:"EAF1F9",bd:wBd(["left"],36,NAVY)})],none);
     return head+meta+amt+sp+kvTbl+sp+rowsTbl(true,"DCE6F2")+note+sig;
+  }
+  if(lay==="letter"){
+    const L=d.letter,hd={bd:wBd(["bottom"],6,"666666")};
+    const tb=wTbl([6900,2738],[wCell(6900,wPar(wRun("Descriptions",{b:1,sz:11}),{af:0}),{shd:"F2F2F2"})+wCell(2738,wPar(wRun("Amount",{b:1,sz:11}),{jc:"right",af:0}),{shd:"F2F2F2"}),...L.rows.map(x=>wCell(6900,wPar(wRun(x[0],{b:x[2],sz:11}),{af:0}),{})+wCell(2738,wPar(wRun(x[1],{b:x[2],sz:11}),{jc:"right",af:0}),{}))],box);
+    return wPar(wRun(d.name,{b:1,sz:20}),{jc:"center",af:40})+lineRuns(10,"333333","center")+
+      wTbl([4819,4819],[wCell(4819,wPar(wRun("Invoice no.: "+r.no,{sz:11}),{af:0}),{})+wCell(4819,wPar(wRun("Date: "+fmtD(r.date),{sz:11}),{jc:"right",af:0}),{})],none)+
+      wPar(wRun("To,",{sz:11}),{bf:120,af:0})+wPar(wRun(L.to,{b:1,sz:11}),{af:120})+wPar(wRun("Sub: ",{sz:11})+wRun(L.sub,{b:1,sz:11}),{af:120})+
+      wPar(wRun("Dear Sir / Madam,",{sz:11}),{af:80})+wPar(wRun(L.intro,{sz:11}),{af:80})+wPar(wRun("Property: ",{sz:11})+wRun(L.prop,{b:1,sz:11}),{af:140})+
+      tb+wPar(wRun("( In words: "+L.words+" )",{sz:10.5}),{bf:140,af:120})+note+
+      wPar(wRun("Thanking you,",{sz:11}),{bf:120,af:0})+wPar(wRun("Yours faithfully,",{sz:11}),{af:(L.upi?60:600)})+
+      (L.upi?wPar(wRun("UPI ID: "+L.upi,{sz:10.5,c:"333333"}),{af:560}):"")+wPar(wRun("("+(L.who||d.sigName)+")",{sz:11}),{af:0});
   }
   const par=d.segs.map(s=>wRun(s[0],{b:s[1],sz:11.5})).join("");
   return wPar(wRun(d.name,{b:1,sz:18}),{jc:"center",af:40})+lineRuns(10,"333333","center")+
@@ -2529,6 +2605,26 @@ function rcptSvg(d,lay){
     T(M+44,402+dy,24,"Amount received",{f:"#445566"});T(M+44,478+dy,72,money(d.r.received),{b:1,f:NAVY});T(M+44,516+dy,24,d.words,{f:"#334455"});
     y=590+dy;d.kv.forEach(k=>{T(M,y,24,k[0],{f:"#555"});wrapTxt(k[1],52,2).forEach((t,i)=>T(M+260,y+i*34,26,t));y+=46+(wrapTxt(k[1],52,2).length-1)*34});
     y=rows(y+20,56,true,27)+40;tail(y);
+  }else if(lay==="letter"){
+    const L=d.letter;
+    T(W/2,150,52,d.name,{b:1,a:"middle"});d.lines.forEach((t,k)=>T(W/2,196+k*34,24,t,{f:"#333",a:"middle"}));
+    y=196+d.lines.length*34+60;
+    T(M,y,27,"Invoice no.: "+d.r.no);T(W-M,y,27,"Date: "+fmtD(d.r.date),{a:"end"});y+=70;
+    T(M,y,27,"To,");y+=42;T(M,y,28,L.to,{b:1});y+=60;
+    wrapTxt("Sub: "+L.sub,70,3).forEach(t=>{T(M,y,27,t,{b:1});y+=40});y+=22;
+    T(M,y,27,"Dear Sir / Madam,");y+=52;
+    wrapTxt(L.intro,66,3).forEach(t=>{T(M,y,27,t);y+=40});y+=6;
+    wrapTxt("Property: "+L.prop,66,3).forEach(t=>{T(M,y,27,t,{b:1});y+=40});y+=24;
+    const rh=56,all=[["Descriptions","Amount",1],...L.rows];
+    all.forEach((x,k)=>{const yy=y+k*rh;if(k===0||x[2])R(M,yy,W-2*M,rh,"#f2f2f2");if(k)o.push('<line x1="'+M+'" y1="'+yy+'" x2="'+(W-M)+'" y2="'+yy+'" stroke="#999" stroke-width="2"/>');T(M+22,yy+rh*0.68,27,x[0],{b:x[2]});T(W-M-22,yy+rh*0.68,27,x[1],{b:x[2],a:"end"})});
+    o.push('<rect x="'+M+'" y="'+y+'" width="'+(W-2*M)+'" height="'+all.length*rh+'" fill="none" stroke="#444" stroke-width="3"/>');
+    y+=all.length*rh+50;
+    wrapTxt("( In words: "+L.words+" )",70,2).forEach(t=>{T(M,y,25,t);y+=38});
+    if(d.note){T(M,y+10,23,d.note,{f:"#444"});y+=44}
+    y+=46;T(M,y,27,"Thanking you,");y+=40;T(M,y,27,"Yours faithfully,");y+=30;
+    const q=upiQr(d);
+    if(q){o.push('<svg x="'+M+'" y="'+y+'" width="200" height="200" viewBox="-2 -2 '+(q.n+4)+" "+(q.n+4)+'" shape-rendering="crispEdges"><rect x="-2" y="-2" width="'+(q.n+4)+'" height="'+(q.n+4)+'" fill="#fff"/><path d="'+q.d+'" fill="#000"/></svg>');T(M,y+232,22,"UPI ID: "+L.upi,{f:"#333"});y+=270}else y+=110;
+    T(M,y+30,27,"("+(L.who||d.sigName)+")");
   }else{
     T(W/2,170,50,d.name,{b:1,a:"middle"});d.lines.forEach((t,k)=>T(W/2,215+k*34,25,t,{f:"#333",a:"middle"}));
     y=215+d.lines.length*34+30;R(M,y,W-2*M,4,"#111");T(W/2,y+58,36,"BROKERAGE RECEIPT",{b:1,a:"middle"});R(M,y+90,W-2*M,4,"#111");y+=170;
@@ -2724,7 +2820,7 @@ $("rcf").elements.client.addEventListener("input",e=>{
 });
 $("bpf").addEventListener("submit",e=>{
   e.preventDefault();if(!db)return;
-  const f=e.target.elements,rec={name:f.name.value.trim(),phone:normPhone(f.phone.value),address:f.address.value.trim(),rera:f.rera.value.trim(),gstin:f.gstin.value.trim().toUpperCase(),person:f.person.value.trim(),tagline:f.tagline.value.trim(),email:f.email.value.trim()};
+  const f=e.target.elements,rec={name:f.name.value.trim(),phone:normPhone(f.phone.value),address:f.address.value.trim(),rera:f.rera.value.trim(),gstin:f.gstin.value.trim().toUpperCase(),person:f.person.value.trim(),tagline:f.tagline.value.trim(),email:f.email.value.trim(),phone2:normPhone(f.phone2.value),upi:f.upi.value.trim()};
   const P=D.bizprofile[0];
   run(()=>P?db.doc("bizprofile/"+P.id).update(rec):db.collection("bizprofile").add(rec)).then(ok=>{if(ok){$("bpd").open=false;status("Business details saved")}});
 });
@@ -2735,7 +2831,7 @@ $("rcf").addEventListener("submit",async e=>{
   if(got>c.left+0.009){status("Amount received is more than the brokerage total ("+money(c.left)+" left).",true);return}
   const date=x.date.value||today(),fy=FYLBL(date);
   const seq=Math.max(0,...RC().filter(y=>y.fy===fy).map(y=>y.seq||0))+1;
-  const rec={fy,seq,no:"BR/"+fy+"/"+String(seq).padStart(3,"0"),date,client:x.client.value.trim(),phone:normPhone(x.phone.value),prop:x.prop.value.trim(),kind:x.kind.value,dealValue:Number(x.dealValue.value)||0,pct:Number(x.pct.value)||0,brokerage:c.b,gstRate:c.rate,total:c.total,received:got,mode:x.mode.value,ref:x.ref.value.trim(),note:x.note.value.trim(),dealId:follow?follow.dealId:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
+  const rec={fy,seq,no:"BR/"+fy+"/"+String(seq).padStart(3,"0"),date,client:x.client.value.trim(),phone:normPhone(x.phone.value),prop:x.prop.value.trim(),kind:x.kind.value,dealValue:Number(x.dealValue.value)||0,pct:Number(x.pct.value)||0,brokerage:c.b,gstRate:c.rate,total:c.total,received:got,mode:x.mode.value,ref:x.ref.value.trim(),desc:x.desc.value.trim(),note:x.note.value.trim(),dealId:follow?follow.dealId:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
   let id=null;
   const ok=await run(async()=>{const r=await db.collection("receipts").add(rec);id=r.id});
   if(ok&&id){lastRec=Object.assign({id},rec);follow=null;rTouched=false;rgTouched=false;f.reset();x.date.value=today();setFollowBanner("");$("rcd").open=false;rcId=id;render()}
@@ -2749,6 +2845,57 @@ $("bef").addEventListener("submit",e=>{
 $("nA").addEventListener("click",()=>{mode="acc";render()});
 render();
 let started=false;
+/* ---- demo mode: in-memory sample data for the Play Store reviewer login. Nothing is saved or sent anywhere. ---- */
+window.demoShim=function(){
+  const store={},subs={};let n=0,t=1000;
+  const snap=c=>({docs:Object.entries(store[c]||{}).map(([id,d])=>({id,data:()=>d}))});
+  const notify=c=>(subs[c]||[]).forEach(cb=>cb(snap(c)));
+  const P=(c,id,d)=>{(store[c]=store[c]||{})[id]=Object.assign({created:++t},d)};
+  const ym=k=>addM(nowM(),-k),dd=(k,d)=>ym(k)+"-"+String(d).padStart(2,"0");
+  const fyOf=s=>{const y=+s.slice(2,4),m=+s.slice(5,7);return m>=4?y+"-"+(y+1):(y-1)+"-"+y};
+  const U1="Sunrise Apartments, Flat 4B",U2="Green Valley Shop 12";
+  P("units","d1",{agStart:addDays(addMonths(today(),-5),0),agMonths:11,name:U1,address:"MG Road, Pune",rentMode:"package",rent:18000,start:ym(5),ownerName:"Suresh Patil",ownerPhone:"+919800000011",tenantName:"Rahul Mehta",tenantPhone:"+919800000012"});
+  P("units","d2",{agStart:addDays(addMonths(today(),-11),-3),agMonths:11,name:U2,address:"Station Road, Nashik",rentMode:"item",ownerName:"Meena Joshi",ownerPhone:"+919800000013",tenantName:"Kiran Traders",tenantPhone:"+919800000014"});
+  P("units","d3",{agStart:addDays(addMonths(today(),-11),21),agMonths:11,name:"Lotus Heights 2BHK",address:"Baner, Pune",rentMode:"package",rent:15000,start:ym(0),ownerName:"Suresh Patil",ownerPhone:"+919800000011",tenantName:"Priya Nair",tenantPhone:"+919800000015"});
+  const it=(id,u,un,name,o)=>P("items",id,Object.assign({unitId:u,name,qty:1,elec:false,firstUnit:u,firstName:un},o));
+  it("i1","d1",U1,"Queen bed",{installed:dd(5,1),firstDate:dd(5,1)});
+  it("i2","d1",U1,"Washing machine",{model:"Whirlpool",elec:true,installed:dd(5,1),firstDate:dd(5,1)});
+  it("i3","d1",U1,"Refrigerator",{model:"LG",elec:true,installed:dd(14,1),firstDate:dd(14,1)});
+  it("i4","d1",U1,"Sofa set",{installed:dd(5,1),firstDate:dd(5,1)});
+  it("i5","d1",U1,"Dining chair",{qty:4,installed:dd(5,1),firstDate:dd(5,1)});
+  it("i6","d2",U2,"Refrigerator",{model:"Samsung",elec:true,rent:800,installed:dd(3,5),firstDate:dd(3,5)});
+  it("i7","d2",U2,"Washing machine",{model:"LG",elec:true,rent:600,installed:dd(4,10),firstDate:dd(4,10)});
+  P("items","i8",{unitId:"godown",name:"Air conditioner",model:"Voltas",qty:1,elec:true,rent:1500,installed:dd(1,20),firstUnit:"d2",firstName:U2,firstDate:dd(4,10)});
+  P("moves","m1",{itemId:"i8",itemName:"Air conditioner",from:"d2",fromName:U2,to:"godown",toName:"Godown",date:dd(1,20),note:"Tenant moved out of AC bay"});
+  P("services","s1",{unitId:"d1",itemId:"i2",itemName:"Washing machine",unitName:U1,work:"Drain pump repair",cost:1800,date:dd(2,12)});
+  P("payments","p1",{unitId:"d1",amount:18000,mode:"UPI",date:dd(5,3),note:""});
+  P("payments","p2",{unitId:"d1",amount:36000,mode:"Cash",date:dd(4,4),note:"Two months together"});
+  P("payments","p3",{unitId:"d1",amount:18000,mode:"UPI",date:dd(2,6),note:""});
+  P("payments","p4",{unitId:"d2",amount:3000,mode:"UPI",date:dd(3,6),note:""});
+  P("payments","p5",{unitId:"d2",amount:2200,mode:"Cash",date:dd(2,5),note:""});
+  P("books","b1",{kind:"expense",title:"Property tax",amount:8200,date:dd(3,15),unitId:"d1"});
+  P("books","b2",{kind:"asset",title:"Cash in bank",amount:150000,date:dd(0,1),unitId:""});
+  P("bizprofile","bp",{name:"Sample Realty Services",phone:"+919800000000",address:"Shop 5, Main Road, Pune 411001",rera:"P00000000000",gstin:"",person:"Your Name",tagline:"Property consultant \u00b7 Sales \u00b7 Rentals",email:"hello@example.com"});
+  const d1=dd(1,5),d2=dd(0,1),f1=fyOf(d1),f2=fyOf(d2),s2=f1===f2?2:1;
+  P("receipts","r1",{fy:f1,seq:1,no:"BR/"+f1+"/001",date:d1,client:"Anil Kapoor",phone:"+919800000021",prop:"2BHK Flat 304, Sunrise Apartments, Pune",kind:"Sale",dealValue:6500000,pct:1,brokerage:65000,gstRate:0,total:65000,received:65000,mode:"UPI",note:"",dealId:"dm1"});
+  P("receipts","r2",{fy:f2,seq:s2,no:"BR/"+f2+"/00"+s2,date:d2,client:"Neha Sharma",phone:"+919800000022",prop:"1BHK Flat 12, Lotus Heights, Baner",kind:"Rent",dealValue:0,pct:0,brokerage:15000,gstRate:0,total:15000,received:7500,mode:"Cash",note:"Half now, rest on possession",dealId:"dm2"});
+  P("bizbooks","x1",{kind:"expense",title:"Facebook ads",cat:"Advertising",amount:6000,date:dd(1,2)});
+  P("bizbooks","x2",{kind:"expense",title:"Site visits fuel",cat:"Travel",amount:2400,date:dd(1,8)});
+  P("bizbooks","x3",{kind:"income",title:"Property valuation help",cat:"Consulting",amount:5000,date:dd(0,1)});
+  P("bizbooks","x4",{kind:"asset",title:"Cash in bank",amount:200000,date:dd(0,1)});
+  return {
+    collection:c=>({
+      add:async rec=>{const id="n"+(++n);(store[c]=store[c]||{})[id]=rec;notify(c);return {id}},
+      onSnapshot:cb=>{(subs[c]=subs[c]||[]).push(cb);store[c]=store[c]||{};setTimeout(()=>cb(snap(c)),0);return ()=>{}}
+    }),
+    doc:p=>{const [c,id]=p.split("/");return {
+      update:async d=>{Object.assign(store[c][id],d);notify(c)},
+      delete:async()=>{delete store[c][id];notify(c)}}}
+  };
+};
+window.demoBanner=function(){
+  document.body.prepend(h("div",{style:"position:sticky;top:0;z-index:70;background:#e8a33d;color:#2a1c00;text-align:center;padding:6px 10px;font-weight:700;font-size:.9rem"},"Demo mode: sample data only. Nothing is saved."));
+};
 window.startApp=function(shim){
   if(started)return;started=true;
   db=shim;status("");
@@ -2790,7 +2937,7 @@ if(!cfg||!cfg.apiKey||String(cfg.apiKey).startsWith("PASTE")){
   });
   g("so").addEventListener("click",async()=>{await signOut(auth);location.reload()});
   onAuthStateChanged(auth,user=>{
-    if(user){login.hidden=true;window.startApp(shim)}
+    if(user){login.hidden=true;const demo=cfg.demoEmail&&user.email&&user.email.toLowerCase()===String(cfg.demoEmail).toLowerCase();window.startApp(demo?window.demoShim():shim);if(demo)window.demoBanner()}
     else{login.hidden=false;window.appStatus("")}
   });
 }

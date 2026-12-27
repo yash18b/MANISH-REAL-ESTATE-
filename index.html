@@ -334,7 +334,8 @@ details.add summary::after{flex:none}
           <label>Your name (on visiting card)<input name="person" autocomplete="name"></label>
           <label>Name under signature (on receipts)<input name="signName"></label>
           <label>Second phone (optional)<input name="phone2" type="tel"></label>
-          <label>UPI ID (adds a pay QR on the Letter receipt)<input name="upi" placeholder="name@bank" autocapitalize="off"></label>
+          <label>UPI ID (for the pay QR on receipts)<input name="upi" placeholder="name@bank" autocapitalize="off"></label>
+          <label>Show UPI QR on receipts<select name="upiShow"><option value="1">Yes, show it</option><option value="0">No, leave it off</option></select></label>
           <label>Tagline (on visiting card)<input name="tagline" placeholder="Property consultant · Sales · Rentals"></label>
           <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
           <label>Phone<input name="phone" type="tel" placeholder="+91 98765 43210"></label>
@@ -352,6 +353,7 @@ details.add summary::after{flex:none}
           <label>Property address / deal details<input name="prop" required placeholder="Flat No. A 101, Manuel Rodrigues Apartment, Vakola"></label>
           <label>Property owner name (optional)<input name="owner" autocomplete="off"></label>
           <label>Subject line (optional)<input name="sub" placeholder="Flat given on Leave &amp; Licence basis"></label>
+          <label>UPI QR on this receipt<select name="qr"><option value="">Use my default</option><option value="1">Show</option><option value="0">Hide</option></select></label>
           <label>Deal type<select name="kind"><option>Sale</option><option>Purchase</option><option>Rent</option><option>Leave &amp; Licence</option><option>Lease</option><option>Other</option></select></label>
           <label>Deal value (&#8377;, optional)<input name="dealValue" id="rv" type="number" min="0" step="any" inputmode="decimal"></label>
           <label>Brokerage % (optional)<input name="pct" id="rpct" type="number" min="0" step="any" inputmode="decimal"></label>
@@ -2279,8 +2281,8 @@ function renderReceipts(dl,pend){
     tile("Received this year",money(S(rcs.filter(r=>(r.date||"")>=f&&(r.date||"")<t),"received")),"good"),
     tile("Pending brokerage",money(pend),pend>0?"bad":""),
     tile("GST to pay",money(Math.max(0,r2(gstColl-gstPaid)))));
-  const key=JSON.stringify([P.signName,P.name,P.phone,P.phone2,P.upi,P.address,P.rera,P.gstin,P.person,P.tagline,P.email]);
-  if(pBuilt!==key){pBuilt=key;const e=$("bpf").elements;["name","phone","phone2","upi","address","rera","gstin","person","tagline","email","signName"].forEach(k=>{e[k].value=P[k]||""})}
+  const key=JSON.stringify([P.upiShow,P.signName,P.name,P.phone,P.phone2,P.upi,P.address,P.rera,P.gstin,P.person,P.tagline,P.email]);
+  if(pBuilt!==key){pBuilt=key;const e=$("bpf").elements;["name","phone","phone2","upi","address","rera","gstin","person","tagline","email","signName","upiShow"].forEach(k=>{e[k].value=P[k]||(k==="upiShow"?"1":"")})}
   $("bpd").querySelector("summary").textContent=P.name?"Business details: "+P.name:"Add your business details (printed on receipts)";
   $("clients").replaceChildren(...[...new Set(rcs.map(r=>r.client).filter(Boolean))].map(n=>h("option",{value:n})));
   if(!rgTouched&&!follow)$("rg").value=P.gstin?"18":"0";
@@ -2325,7 +2327,7 @@ function rcptData(r){
   const sale=/^(sale|purchase)$/i.test(r.kind||"");
   const letter={to:r.client,sub:r.sub||(/licen/i.test(r.kind||"")?"Flat given on Leave & Licence basis":"Brokerage for "+kind+" \u2013 "+r.prop),
     intro:sale?"We have completed the "+kind+" of the above property as per our agreed brokerage as follows:":"We have provided the above property on "+kind+" basis as per our agreed brokerage as follows:",
-    prop:r.prop,rows:lrows,words:inWords(r.total),upi:P.upi||"",who:P.signName||P.person||P.name||"",owner:r.owner||""};
+    prop:r.prop,rows:lrows,words:inWords(r.total),upi:(r.qr==="0"||(r.qr!=="1"&&P.upiShow==="0"))?"":(P.upi||""),who:P.signName||P.person||P.name||"",owner:r.owner||""};
   return {letter,P,r,before,bal,lines,rows,segs,kv,words,via,kind,name:P.name||"Your business name",sigName:P.name||"",note:r.note?"Note: "+r.note:""};
 }
 function upiQr(d){
@@ -2830,7 +2832,7 @@ $("rcf").elements.client.addEventListener("input",e=>{
 });
 $("bpf").addEventListener("submit",e=>{
   e.preventDefault();if(!db)return;
-  const f=e.target.elements,rec={name:f.name.value.trim(),phone:normPhone(f.phone.value),address:f.address.value.trim(),rera:f.rera.value.trim(),gstin:f.gstin.value.trim().toUpperCase(),person:f.person.value.trim(),tagline:f.tagline.value.trim(),email:f.email.value.trim(),phone2:normPhone(f.phone2.value),upi:f.upi.value.trim(),signName:f.signName.value.trim()};
+  const f=e.target.elements,rec={name:f.name.value.trim(),phone:normPhone(f.phone.value),address:f.address.value.trim(),rera:f.rera.value.trim(),gstin:f.gstin.value.trim().toUpperCase(),person:f.person.value.trim(),tagline:f.tagline.value.trim(),email:f.email.value.trim(),phone2:normPhone(f.phone2.value),upi:f.upi.value.trim(),signName:f.signName.value.trim(),upiShow:f.upiShow.value};
   const P=D.bizprofile[0];
   run(()=>P?db.doc("bizprofile/"+P.id).update(rec):db.collection("bizprofile").add(rec)).then(ok=>{if(ok){$("bpd").open=false;status("Business details saved")}});
 });
@@ -2841,7 +2843,7 @@ $("rcf").addEventListener("submit",async e=>{
   if(got>c.left+0.009){status("Amount received is more than the brokerage total ("+money(c.left)+" left).",true);return}
   const date=x.date.value||today(),fy=FYLBL(date);
   const seq=Math.max(0,...RC().filter(y=>y.fy===fy).map(y=>y.seq||0))+1;
-  const rec={fy,seq,no:(PRO().rcPrefix||"BR")+"/"+String(seq).padStart(2,"0")+"/"+(2000+Number(String(fy).slice(0,2))),date,client:x.client.value.trim(),phone:normPhone(x.phone.value),prop:x.prop.value.trim(),kind:x.kind.value,dealValue:Number(x.dealValue.value)||0,pct:Number(x.pct.value)||0,brokerage:c.b,gstRate:c.rate,total:c.total,received:got,mode:x.mode.value,ref:x.ref.value.trim(),desc:x.desc.value.trim(),owner:x.owner.value.trim(),sub:x.sub.value.trim(),note:x.note.value.trim(),dealId:follow?follow.dealId:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
+  const rec={fy,seq,no:(PRO().rcPrefix||"BR")+"/"+String(seq).padStart(2,"0")+"/"+(2000+Number(String(fy).slice(0,2))),date,client:x.client.value.trim(),phone:normPhone(x.phone.value),prop:x.prop.value.trim(),kind:x.kind.value,dealValue:Number(x.dealValue.value)||0,pct:Number(x.pct.value)||0,brokerage:c.b,gstRate:c.rate,total:c.total,received:got,mode:x.mode.value,ref:x.ref.value.trim(),desc:x.desc.value.trim(),owner:x.owner.value.trim(),sub:x.sub.value.trim(),qr:x.qr.value,note:x.note.value.trim(),dealId:follow?follow.dealId:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
   let id=null;
   const ok=await run(async()=>{const r=await db.collection("receipts").add(rec);id=r.id});
   if(ok&&id){lastRec=Object.assign({id},rec);follow=null;rTouched=false;rgTouched=false;f.reset();x.date.value=today();setFollowBanner("");$("rcd").open=false;rcId=id;render()}

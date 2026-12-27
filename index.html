@@ -332,6 +332,7 @@ details.add summary::after{flex:none}
         <form id="bpf">
           <label>Business or your name<input name="name" required placeholder="Your business name"></label>
           <label>Your name (on visiting card)<input name="person" autocomplete="name"></label>
+          <label>Name under signature (on receipts)<input name="signName"></label>
           <label>Second phone (optional)<input name="phone2" type="tel"></label>
           <label>UPI ID (adds a pay QR on the Letter receipt)<input name="upi" placeholder="name@bank" autocapitalize="off"></label>
           <label>Tagline (on visiting card)<input name="tagline" placeholder="Property consultant · Sales · Rentals"></label>
@@ -348,7 +349,9 @@ details.add summary::after{flex:none}
         <form id="rcf">
           <label>Client name<input name="client" list="clients" required autocomplete="off"></label>
           <label>Client phone<input name="phone" type="tel" placeholder="+91 98765 43210"></label>
-          <label>Property / deal details<input name="prop" required placeholder="2BHK Flat 304, Sunrise Apartments, Pune"></label>
+          <label>Property address / deal details<input name="prop" required placeholder="Flat No. A 101, Manuel Rodrigues Apartment, Vakola"></label>
+          <label>Property owner name (optional)<input name="owner" autocomplete="off"></label>
+          <label>Subject line (optional)<input name="sub" placeholder="Flat given on Leave &amp; Licence basis"></label>
           <label>Deal type<select name="kind"><option>Sale</option><option>Purchase</option><option>Rent</option><option>Leave &amp; Licence</option><option>Lease</option><option>Other</option></select></label>
           <label>Deal value (&#8377;, optional)<input name="dealValue" id="rv" type="number" min="0" step="any" inputmode="decimal"></label>
           <label>Brokerage % (optional)<input name="pct" id="rpct" type="number" min="0" step="any" inputmode="decimal"></label>
@@ -2188,7 +2191,7 @@ $("back").addEventListener("click",()=>{if(edit){edit=null;render()}else choose(
 $("fab").addEventListener("click",()=>{edit="add";window.scrollTo(0,0);render()});
 $("q").addEventListener("input",renderHome);
 /* ---------- real estate business: brokerage receipts and books ---------- */
-let bsec="rec",bper="fy",dper="fy",dsec="all",ddir="all",rcLayout=(()=>{try{return localStorage.getItem("rcLayout")}catch(e){return null}})()||"classic",follow=null,rcId=null,rTouched=false,rgTouched=false,lastRec=null,pBuilt=null,rcBuilt="";
+let bsec="rec",bper="fy",dper="fy",dsec="all",ddir="all",rcLayout=(()=>{try{return localStorage.getItem("rcLayout")}catch(e){return null}})()||"letter",follow=null,rcId=null,rTouched=false,rgTouched=false,lastRec=null,pBuilt=null,rcBuilt="";
 const FYLBL=d=>{const y=+d.slice(0,4),f=+d.slice(5,7)>=4?y:y-1;return String(f).slice(2)+"-"+String(f+1).slice(2)};
 const r2=n=>Math.round((Number(n)||0)*100)/100;
 function rangeFor(p){
@@ -2215,7 +2218,10 @@ function inWords(x){
   if(rest)parts.push(wThree(rest));
   return "Rupees "+(parts.join(" ")||"Zero")+(p?" and "+wTwo(p)+" Paise":"")+" Only";
 }
-const PRO=()=>D.bizprofile[0]||{};
+const DEFPRO={name:"MANISH REAL ESTATE",person:"Manish Belvalkar",signName:"Mr. Manish Gajanan Belvelker",phone:"+919819506310",phone2:"+918422910097",
+  address:"Shop No. 2, Sudhir Apartment Co-op. Housing Society, Yashwant Nagar, Behind Vakola Church, Vakola, Santacruz (East), Mumbai \u2013 400 055",
+  upi:"manishbelvalkar1973@okaxis",tagline:"Buy & Sell \u00b7 Rent & Leave & Licence",rcPrefix:"MAH"};
+const PRO=()=>{const s=D.bizprofile[0]||{};if(window.__demo)return s;const o=Object.assign({},DEFPRO);for(const k in s)if(s[k]!==""&&s[k]!=null)o[k]=s[k];return o};
 const RC=()=>lastRec&&!D.receipts.some(x=>x.id===lastRec.id)?[...D.receipts,lastRec]:D.receipts;
 const gstSplit=r=>{const rate=Number(r.gstRate)||0,rec=Number(r.received)||0,net=r2(rec*100/(100+rate));return {net,gst:r2(rec-net)}};
 const byDate=(a,b)=>(a.date||"").localeCompare(b.date||"")||(a.created||0)-(b.created||0);
@@ -2273,8 +2279,8 @@ function renderReceipts(dl,pend){
     tile("Received this year",money(S(rcs.filter(r=>(r.date||"")>=f&&(r.date||"")<t),"received")),"good"),
     tile("Pending brokerage",money(pend),pend>0?"bad":""),
     tile("GST to pay",money(Math.max(0,r2(gstColl-gstPaid)))));
-  const key=JSON.stringify([P.name,P.phone,P.phone2,P.upi,P.address,P.rera,P.gstin,P.person,P.tagline,P.email]);
-  if(pBuilt!==key){pBuilt=key;const e=$("bpf").elements;["name","phone","phone2","upi","address","rera","gstin","person","tagline","email"].forEach(k=>{e[k].value=P[k]||""})}
+  const key=JSON.stringify([P.signName,P.name,P.phone,P.phone2,P.upi,P.address,P.rera,P.gstin,P.person,P.tagline,P.email]);
+  if(pBuilt!==key){pBuilt=key;const e=$("bpf").elements;["name","phone","phone2","upi","address","rera","gstin","person","tagline","email","signName"].forEach(k=>{e[k].value=P[k]||""})}
   $("bpd").querySelector("summary").textContent=P.name?"Business details: "+P.name:"Add your business details (printed on receipts)";
   $("clients").replaceChildren(...[...new Set(rcs.map(r=>r.client).filter(Boolean))].map(n=>h("option",{value:n})));
   if(!rgTouched&&!follow)$("rg").value=P.gstin?"18":"0";
@@ -2317,9 +2323,9 @@ function rcptData(r){
   lrows.push(["Total Rs.",money(r.total),1]);
   if(before+r.received<r.total-0.009){lrows.push(["Received",money(r2(before+r.received))]);lrows.push(["Balance pending",money(bal),1])}
   const sale=/^(sale|purchase)$/i.test(r.kind||"");
-  const letter={to:r.client,sub:"Brokerage for "+kind+" \u2013 "+r.prop,
+  const letter={to:r.client,sub:r.sub||(/licen/i.test(r.kind||"")?"Flat given on Leave & Licence basis":"Brokerage for "+kind+" \u2013 "+r.prop),
     intro:sale?"We have completed the "+kind+" of the above property as per our agreed brokerage as follows:":"We have provided the above property on "+kind+" basis as per our agreed brokerage as follows:",
-    prop:r.prop,rows:lrows,words:inWords(r.total),upi:P.upi||"",who:P.person||P.name||""};
+    prop:r.prop,rows:lrows,words:inWords(r.total),upi:P.upi||"",who:P.signName||P.person||P.name||"",owner:r.owner||""};
   return {letter,P,r,before,bal,lines,rows,segs,kv,words,via,kind,name:P.name||"Your business name",sigName:P.name||"",note:r.note?"Note: "+r.note:""};
 }
 function upiQr(d){
@@ -2348,7 +2354,7 @@ function rcptPaper(d,lay){
       h("h2",{},d.name),...d.lines.map(pl),
       h("div",{class:"pm",style:"margin-top:14px"},h("span",{},"Invoice no.: "+r.no),h("span",{},"Date: "+fmtD(r.date))),
       h("p",{style:"margin:0"},"To,"),h("p",{},h("b",{},L.to)),h("p",{},"Sub: ",h("b",{},L.sub)),
-      h("p",{},"Dear Sir / Madam,"),h("p",{},L.intro),h("p",{},"Property: ",h("b",{},L.prop)),
+      h("p",{},"Dear Sir / Madam,"),h("p",{},L.intro),h("p",{},L.owner?"Owner name: ":"Property: ",h("b",{},L.owner||L.prop)),L.owner?h("p",{},"Property address: ",h("b",{},L.prop)):null,
       h("div",{class:"pg"},h("div",{class:"pr ps"},h("span",{},"Descriptions"),h("span",{},"Amount")),...L.rows.map(row)),
       h("p",{},"( In words: "+L.words+" )"),note,
       h("p",{},"Thanking you,"),h("p",{style:"margin:0"},"Yours faithfully,"),qw,h("p",{style:"margin-top:8px"},"("+(L.who||d.sigName)+")"));
@@ -2392,7 +2398,7 @@ function docBody(d,lay){
     return wPar(wRun(d.name,{b:1,sz:20}),{jc:"center",af:40})+lineRuns(10,"333333","center")+
       wTbl([4819,4819],[wCell(4819,wPar(wRun("Invoice no.: "+r.no,{sz:11}),{af:0}),{})+wCell(4819,wPar(wRun("Date: "+fmtD(r.date),{sz:11}),{jc:"right",af:0}),{})],none)+
       wPar(wRun("To,",{sz:11}),{bf:120,af:0})+wPar(wRun(L.to,{b:1,sz:11}),{af:120})+wPar(wRun("Sub: ",{sz:11})+wRun(L.sub,{b:1,sz:11}),{af:120})+
-      wPar(wRun("Dear Sir / Madam,",{sz:11}),{af:80})+wPar(wRun(L.intro,{sz:11}),{af:80})+wPar(wRun("Property: ",{sz:11})+wRun(L.prop,{b:1,sz:11}),{af:140})+
+      wPar(wRun("Dear Sir / Madam,",{sz:11}),{af:80})+wPar(wRun(L.intro,{sz:11}),{af:80})+(L.owner?wPar(wRun("Owner name: ",{sz:11})+wRun(L.owner,{b:1,sz:11}),{af:60})+wPar(wRun("Property address: ",{sz:11})+wRun(L.prop,{b:1,sz:11}),{af:140}):wPar(wRun("Property: ",{sz:11})+wRun(L.prop,{b:1,sz:11}),{af:140}))+
       tb+wPar(wRun("( In words: "+L.words+" )",{sz:10.5}),{bf:140,af:120})+note+
       wPar(wRun("Thanking you,",{sz:11}),{bf:120,af:0})+wPar(wRun("Yours faithfully,",{sz:11}),{af:(L.upi?60:600)})+
       (L.upi?wPar(wRun("UPI ID: "+L.upi,{sz:10.5,c:"333333"}),{af:560}):"")+wPar(wRun("("+(L.who||d.sigName)+")",{sz:11}),{af:0});
@@ -2453,7 +2459,7 @@ const CARDS=[["teal","Teal"],["classic","Classic"],["minimal","Minimal"]];
 const vEsc=s=>String(s||"").replace(/([\\,;])/g,"\\$1").replace(/\r?\n/g," ");
 function vcard(P){
   const l=["BEGIN:VCARD","VERSION:3.0","FN:"+vEsc(P.person||P.name),"ORG:"+vEsc(P.name)];
-  if(P.phone)l.push("TEL;TYPE=CELL:"+P.phone);
+  if(P.phone)l.push("TEL;TYPE=CELL:"+P.phone);if(P.phone2)l.push("TEL;TYPE=CELL:"+P.phone2);
   if(P.email)l.push("EMAIL:"+vEsc(P.email));
   if(P.address)l.push("ADR;TYPE=WORK:;;"+vEsc(P.address)+";;;;");
   l.push("END:VCARD");return l.join("\n");
@@ -2554,6 +2560,8 @@ function renderCard(){
     h("div",{},h("div",{class:"lbl2"},"CARD STYLE"),h("div",{class:"stats"},...CARDS.map(([k,t])=>h("button",{class:"chip",type:"button","aria-pressed":cardStyle===k,onclick:()=>{cardStyle=k;try{localStorage.setItem("cardStyle",k)}catch(e){}render()}},t)))),
     h("div",{class:"cacts"},
       h("button",{class:"btn wa",type:"button",onclick:()=>shareCard(P)},ico("wa"),"Share card"),
+      h("a",{class:"btn soft",href:"card.html",target:"_blank",rel:"noopener"},"Open digital card"),
+      h("button",{class:"btn soft",type:"button",onclick:async()=>{const u=new URL("card.html",location.href).href;try{if(navigator.share)await navigator.share({title:P.name,text:P.name,url:u});else{await navigator.clipboard.writeText(u);status("Card link copied")}}catch(e){}}},"Share card link"),
       h("button",{class:"btn soft",type:"button",onclick:()=>saveCard(P)},"Save as image"),
       h("button",{class:"btn soft",type:"button",onclick:()=>showQr(P)},"Show QR code to scan"),
       h("button",{class:"btn soft",type:"button",onclick:()=>printCards(P)},"Print sheet of 10 cards (PDF)"),
@@ -2562,6 +2570,7 @@ function renderCard(){
 }
 /* ---- receipt as a real PDF file (A4 image page, shares from the phone) ---- */
 function rcptSvg(d,lay){
+  d=Object.assign({},d,{lines:d.lines.flatMap(l=>wrapTxt(l,62,3))});
   const {r}=d,W=1240,M=100,F='font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif"',NAVY="#17365d";
   const o=['<rect width="1240" height="1754" fill="#fff"/>'];
   const T=(x,y,sz,t,p={})=>o.push('<text x="'+x+'" y="'+y+'" font-size="'+sz+'" fill="'+(p.f||"#111")+'"'+(p.b?' font-weight="700"':"")+(p.a?' text-anchor="'+p.a+'"':"")+(p.ls?' letter-spacing="'+p.ls+'"':"")+">"+X(t)+"</text>");
@@ -2614,7 +2623,8 @@ function rcptSvg(d,lay){
     wrapTxt("Sub: "+L.sub,70,3).forEach(t=>{T(M,y,27,t,{b:1});y+=40});y+=22;
     T(M,y,27,"Dear Sir / Madam,");y+=52;
     wrapTxt(L.intro,66,3).forEach(t=>{T(M,y,27,t);y+=40});y+=6;
-    wrapTxt("Property: "+L.prop,66,3).forEach(t=>{T(M,y,27,t,{b:1});y+=40});y+=24;
+    if(L.owner){wrapTxt("Owner name: "+L.owner,66,2).forEach(t=>{T(M,y,27,t,{b:1});y+=40})}
+    wrapTxt((L.owner?"Property address: ":"Property: ")+L.prop,66,3).forEach(t=>{T(M,y,27,t,{b:1});y+=40});y+=24;
     const rh=56,all=[["Descriptions","Amount",1],...L.rows];
     all.forEach((x,k)=>{const yy=y+k*rh;if(k===0||x[2])R(M,yy,W-2*M,rh,"#f2f2f2");if(k)o.push('<line x1="'+M+'" y1="'+yy+'" x2="'+(W-M)+'" y2="'+yy+'" stroke="#999" stroke-width="2"/>');T(M+22,yy+rh*0.68,27,x[0],{b:x[2]});T(W-M-22,yy+rh*0.68,27,x[1],{b:x[2],a:"end"})});
     o.push('<rect x="'+M+'" y="'+y+'" width="'+(W-2*M)+'" height="'+all.length*rh+'" fill="none" stroke="#444" stroke-width="3"/>');
@@ -2820,7 +2830,7 @@ $("rcf").elements.client.addEventListener("input",e=>{
 });
 $("bpf").addEventListener("submit",e=>{
   e.preventDefault();if(!db)return;
-  const f=e.target.elements,rec={name:f.name.value.trim(),phone:normPhone(f.phone.value),address:f.address.value.trim(),rera:f.rera.value.trim(),gstin:f.gstin.value.trim().toUpperCase(),person:f.person.value.trim(),tagline:f.tagline.value.trim(),email:f.email.value.trim(),phone2:normPhone(f.phone2.value),upi:f.upi.value.trim()};
+  const f=e.target.elements,rec={name:f.name.value.trim(),phone:normPhone(f.phone.value),address:f.address.value.trim(),rera:f.rera.value.trim(),gstin:f.gstin.value.trim().toUpperCase(),person:f.person.value.trim(),tagline:f.tagline.value.trim(),email:f.email.value.trim(),phone2:normPhone(f.phone2.value),upi:f.upi.value.trim(),signName:f.signName.value.trim()};
   const P=D.bizprofile[0];
   run(()=>P?db.doc("bizprofile/"+P.id).update(rec):db.collection("bizprofile").add(rec)).then(ok=>{if(ok){$("bpd").open=false;status("Business details saved")}});
 });
@@ -2831,7 +2841,7 @@ $("rcf").addEventListener("submit",async e=>{
   if(got>c.left+0.009){status("Amount received is more than the brokerage total ("+money(c.left)+" left).",true);return}
   const date=x.date.value||today(),fy=FYLBL(date);
   const seq=Math.max(0,...RC().filter(y=>y.fy===fy).map(y=>y.seq||0))+1;
-  const rec={fy,seq,no:"BR/"+fy+"/"+String(seq).padStart(3,"0"),date,client:x.client.value.trim(),phone:normPhone(x.phone.value),prop:x.prop.value.trim(),kind:x.kind.value,dealValue:Number(x.dealValue.value)||0,pct:Number(x.pct.value)||0,brokerage:c.b,gstRate:c.rate,total:c.total,received:got,mode:x.mode.value,ref:x.ref.value.trim(),desc:x.desc.value.trim(),note:x.note.value.trim(),dealId:follow?follow.dealId:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
+  const rec={fy,seq,no:(PRO().rcPrefix||"BR")+"/"+String(seq).padStart(2,"0")+"/"+(2000+Number(String(fy).slice(0,2))),date,client:x.client.value.trim(),phone:normPhone(x.phone.value),prop:x.prop.value.trim(),kind:x.kind.value,dealValue:Number(x.dealValue.value)||0,pct:Number(x.pct.value)||0,brokerage:c.b,gstRate:c.rate,total:c.total,received:got,mode:x.mode.value,ref:x.ref.value.trim(),desc:x.desc.value.trim(),owner:x.owner.value.trim(),sub:x.sub.value.trim(),note:x.note.value.trim(),dealId:follow?follow.dealId:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
   let id=null;
   const ok=await run(async()=>{const r=await db.collection("receipts").add(rec);id=r.id});
   if(ok&&id){lastRec=Object.assign({id},rec);follow=null;rTouched=false;rgTouched=false;f.reset();x.date.value=today();setFollowBanner("");$("rcd").open=false;rcId=id;render()}
@@ -2847,6 +2857,7 @@ render();
 let started=false;
 /* ---- demo mode: in-memory sample data for the Play Store reviewer login. Nothing is saved or sent anywhere. ---- */
 window.demoShim=function(){
+  window.__demo=true;
   const store={},subs={};let n=0,t=1000;
   const snap=c=>({docs:Object.entries(store[c]||{}).map(([id,d])=>({id,data:()=>d}))});
   const notify=c=>(subs[c]||[]).forEach(cb=>cb(snap(c)));

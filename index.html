@@ -229,12 +229,23 @@ details.add summary::after{flex:none}
 #cardprint{display:none}
 @media print{body.pcard-print{background:#fff!important}body.pcard-print>*:not(#cardprint){display:none!important}body.pcard-print #cardprint{display:grid!important;grid-template-columns:repeat(2,89mm);grid-auto-rows:51mm;justify-content:center}body.pcard-print #cardprint img{width:89mm;height:51mm;outline:.2mm solid #bbb}}
 @media print{body>*:not(#rcpt){display:none!important}#rcpt{position:static;background:#fff;padding:0;overflow:visible}#rcpt .bar{display:none}.paper{border:0;max-width:none;padding:0}}
+.appbar{flex-wrap:wrap;row-gap:2px}
+.appbar h1{flex:1;min-width:0}
+.appbar .tag{order:3;flex:0 0 100%;max-width:none;text-align:left;background:none;padding:0;font-weight:500;opacity:.92;white-space:normal}.appbar .tag:empty{display:none}
+.ib{flex:none;height:34px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.2);color:inherit;font:inherit;font-size:.85rem;font-weight:650;cursor:pointer}
+:root[data-theme="dark"] .appbar{background:#0b3a40;color:#e8f0ef}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .appbar{background:#0b3a40;color:#e8f0ef}}
+.nav,.nav{grid-template-columns:1fr 1fr!important}
+#bseg{grid-auto-columns:minmax(max-content,1fr);overflow-x:auto;scrollbar-width:none}
+.ag{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:6px}.ag:first-child{border-top:0}
+.ag .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.ag .top b{min-width:0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-<header class="appbar"><button class="bk" id="back" aria-label="Back" hidden>&#8592;</button><h1 id="ttl">Property tracker</h1><span class="tag" id="total"></span></header>
+<header class="appbar"><button class="bk" id="back" aria-label="Back" hidden>&#8592;</button><h1 id="ttl">Property tracker</h1><span class="tag" id="total"></span><button class="ib" id="themeBtn" type="button" aria-label="Change light or dark mode"></button></header>
 <main class="wrap">
   <div class="status" id="status" role="status">Signing in...</div>
+  <div class="seg" id="rsw" hidden></div>
   <div id="propView">
     <div class="sec">
     <div id="editor"></div>
@@ -353,6 +364,12 @@ details.add summary::after{flex:none}
           <label>Property address / deal details<input name="prop" required placeholder="Flat No. A 101, Manuel Rodrigues Apartment, Vakola"></label>
           <label>Property owner name (optional)<input name="owner" autocomplete="off"></label>
           <label>Subject line (optional)<input name="sub" placeholder="Flat given on Leave &amp; Licence basis"></label>
+          <label>Rental agreement<select name="agr" id="ragr"><option value="">No agreement for this deal</option><option value="new">Save a new agreement with this receipt</option></select></label>
+          <div id="ragf" hidden style="display:contents">
+            <label>Owner phone (to remind the owner)<input name="agOwnerPhone" type="tel" placeholder="+91 98765 43210"></label>
+            <label>Agreement start date<input name="agStart" type="date"></label>
+            <label>Agreement length (months)<input name="agMonths" type="number" min="1" step="1" placeholder="11"></label>
+          </div>
           <label>UPI QR on this receipt<select name="qr"><option value="">Use my default</option><option value="1">Show</option><option value="0">Hide</option></select></label>
           <label>Deal type<select name="kind"><option>Sale</option><option>Purchase</option><option>Rent</option><option>Leave &amp; Licence</option><option>Lease</option><option>Other</option></select></label>
           <label>Deal value (&#8377;, optional)<input name="dealValue" id="rv" type="number" min="0" step="any" inputmode="decimal"></label>
@@ -373,6 +390,23 @@ details.add summary::after{flex:none}
       <div id="rclist"></div>
     </div>
     <div id="bcard" class="sec" hidden></div>
+    <div id="bagr" class="sec" hidden>
+      <div class="panel" id="agl"></div>
+      <details class="panel add" id="agd"><summary>Add a rental agreement (no brokerage receipt needed)</summary>
+        <form id="agf">
+          <label>Property address<input name="prop" required placeholder="Flat No. A 101, Manuel Rodrigues Apartment, Vakola"></label>
+          <label>Owner name<input name="owner" required autocomplete="off"></label>
+          <label>Owner phone<input name="ownerPhone" type="tel" placeholder="+91 98765 43210"></label>
+          <label>Tenant / licensee name<input name="party" autocomplete="off"></label>
+          <label>Tenant phone<input name="partyPhone" type="tel"></label>
+          <label>Agreement start date<input name="start" type="date" required></label>
+          <label>Agreement length (months)<input name="months" type="number" min="1" step="1" placeholder="11"></label>
+          <label>Monthly rent (&#8377;, optional)<input name="rent" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label>Note<input name="note" placeholder="Optional"></label>
+          <button class="btn" type="submit">Save agreement</button>
+        </form>
+      </details>
+    </div>
     <div id="bday" class="sec" hidden>
       <div class="panel">
         <label>Period<select id="dper"><option value="fy">This financial year</option><option value="month">This month</option><option value="last">Last month</option><option value="lfy">Last financial year</option><option value="all">All time</option></select></label>
@@ -417,7 +451,7 @@ details.add summary::after{flex:none}
 </div>
 <div id="rcpt" hidden></div>
 <div id="toast" class="toast" role="status" hidden></div><div id="qsheet" hidden></div><div id="cardprint" aria-hidden="true"></div>
-<nav class="nav" aria-label="Main"><button id="nP">Properties</button><button id="nA">Accounts</button><button id="nB">Business</button></nav>
+<nav class="nav" aria-label="Main"><button id="nP">Furniture rental</button><button id="nA" hidden>Accounts</button><button id="nB">Real estate</button></nav>
 <script>
 /* QRCode for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT license (http://www.opensource.org/licenses/mit-license.php). QR Code is a registered trademark of DENSO WAVE INCORPORATED. */
 const QRLIB=(function(){const defs={},cache={};
@@ -1680,7 +1714,7 @@ function req(p){const n=p.replace(/^\.\//,"");if(cache[n])return cache[n].export
 return {QRCode:req("index"),EC:req("QRErrorCorrectLevel")};})();
 </script>
 <script>
-const COLS=["items","payments","services","books","moves","receipts","bizbooks","bizprofile"];
+const COLS=["items","payments","services","books","moves","receipts","bizbooks","bizprofile","agreements"];
 const GODOWN={id:"godown",name:"Godown",godown:true};
 const BRANDS=["Whirlpool","Samsung","LG","Godrej","Bosch","IFB","Panasonic","Voltas","Daikin","Hitachi","Carrier","Blue Star","Haier","Sony","Mi","Bajaj","Havells","Crompton","Orient","Usha","Philips","Prestige","Kent","Aquaguard","Lloyd","Electrolux","Sharp","Toshiba","O General","Kelvinator","Videocon","Onida","Symphony","V-Guard","Livpure","Butterfly","Preethi","Morphy Richards","Racold","AO Smith","Ariston","Siemens","TCL","Vu","Luminous","Microtek","Eureka Forbes","Pigeon"];
 const SUGG=[
@@ -1702,7 +1736,7 @@ wa:'<path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/><path d="
 copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'};
 const ELEC=/\b(washing|machine|a\.?c|air\s?con\w*|cooler|fridge|refrigerator|freezer|tv|television|geyser|heater|microwave|oven|fan|mixer|grinder|purifier|ro|inverter|induction|chimney|dishwasher|dryer|laptop|computer|router|vacuum|blender|toaster|kettle|cooktop|hob|projector|printer|pump|motor|ups|lift)\b/i;
 const isElec=x=>x.elec===undefined?ELEC.test(x.name||""):!!x.elec;
-let db=null,units=[],D={items:[],payments:[],services:[],books:[],moves:[],receipts:[],bizbooks:[],bizprofile:[]},sel=null,sec="furn",edit=null,armed=false,edBuilt="",mode="prop",selU="all",per="fy",pendItem=null,touched=false,moveId=null,histId=null,mvBuilt=null;
+let db=null,units=[],D={items:[],payments:[],services:[],books:[],moves:[],receipts:[],bizbooks:[],bizprofile:[],agreements:[]},sel=null,sec="furn",edit=null,armed=false,edBuilt="",mode="prop",selU="all",per="fy",pendItem=null,touched=false,moveId=null,histId=null,mvBuilt=null;
 const $=id=>document.getElementById(id);
 const money=n=>(n<0?"-":"")+"\u20b9"+Math.abs(Number(n)||0).toLocaleString("en-IN");
 const S=(a,k="amount")=>a.reduce((n,x)=>n+(Number(x[k])||0),0);
@@ -1771,13 +1805,16 @@ function render(){
   renderRcpt();
   const out=units.reduce((n,x)=>n+Math.max(0,info(x).bal),0);
   $("total").textContent=units.length+" properties \u00b7 outstanding "+money(out);
-  $("nP").setAttribute("aria-pressed",mode==="prop");$("nA").setAttribute("aria-pressed",mode==="acc");$("nB").setAttribute("aria-pressed",mode==="biz");
+  $("nP").setAttribute("aria-pressed",mode==="prop"||mode==="acc");$("nA").setAttribute("aria-pressed",mode==="acc");$("nB").setAttribute("aria-pressed",mode==="biz");
   $("propView").hidden=mode!=="prop";$("accView").hidden=mode!=="acc";$("bizView").hidden=mode!=="biz";
   const u=mode==="prop"?cur():null;
   $("back").hidden=!(mode==="prop"&&(u||edit));
-  $("ttl").textContent=mode==="acc"?"Accounts":mode==="biz"?"Real estate business":edit?(edit==="add"?"New property":"Edit property"):u?u.name:"Property tracker";
+  $("ttl").textContent=mode==="acc"?"Furniture rental accounts":mode==="biz"?"Real estate":edit?(edit==="add"?"New property":"Edit property"):u?u.name:"Furniture rental";
   $("total").hidden=mode==="prop"&&(!!u||!!edit);
   $("fab").hidden=!(mode==="prop"&&!u&&!edit);
+  const rs=(mode==="prop"&&!u&&!edit)||mode==="acc";
+  $("rsw").hidden=!rs;
+  if(rs)$("rsw").replaceChildren(...[["prop","Places & goods"],["acc","Accounts"]].map(([k,t])=>h("button",{class:"tab","aria-pressed":mode===k,type:"button",onclick:()=>{mode=k;edit=null;sel=null;window.scrollTo(0,0);render()}},t)));
   if(mode==="acc")return renderAcc();
   if(mode==="biz")return renderBiz();
   renderEditor(u);
@@ -1816,40 +1853,22 @@ const dueMsg=(u,bal)=>"Hello"+(u.tenantName?" "+u.tenantName:"")+", rent of "+mo
 const isoD=d=>d.toISOString().slice(0,10);
 const addDays=(s,n)=>{const d=new Date(s+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return isoD(d)};
 const addMonths=(s,m)=>{const d=new Date(s+"T00:00:00Z"),day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+m);const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(day,last));return isoD(d)};
-const agMonths=u=>Math.max(1,Math.round(Number(u.agMonths)||11));
-const agEnd=u=>u&&u.agStart?addDays(addMonths(u.agStart,agMonths(u)),-1):"";
+const AGWARN=30,AGRED=7;
+const agrMonths=a=>Math.max(1,Math.round(Number(a.months)||11));
+const agrEnd=a=>a&&a.start?addDays(addMonths(a.start,agrMonths(a)),-1):"";
 const daysTo=s=>Math.round((new Date(s+"T00:00:00Z")-new Date(today()+"T00:00:00Z"))/864e5);
-const AGWARN=45,AGRED=15;
-function agState(u){
-  const end=agEnd(u);if(!end)return null;
+function agrState(a){
+  const end=agrEnd(a);if(!end)return null;
   const n=daysTo(end);
   const txt=n<0?"expired "+(-n)+" day"+(n===-1?"":"s")+" ago":n===0?"ends today":n===1?"ends tomorrow":"ends in "+n+" days";
   return {end,n,txt,cls:n<=AGRED?"bad":n<=AGWARN?"warn":"good"};
 }
-const agMsg=u=>{const a=agState(u),P=(typeof PRO==="function"?PRO():{})||{};
-  return "Hello"+(u.ownerName?" "+u.ownerName:"")+", the agreement for "+u.name+(u.tenantName?" with "+u.tenantName:"")+(a&&a.n<0?" ended on ":" ends on ")+fmtD(a&&a.end)+". Please let me know if you would like to renew it, so the new agreement can be arranged in time."+(P.name?" - "+P.name:"")};
-function agPanel(u){
-  const a=agState(u);
-  if(!a)return h("div",{class:"panel"},h("div",{class:"role"},"Rental agreement"),h("p",{class:"sub",style:"margin:6px 0 10px"},"No agreement dates added yet. Add them to get a reminder before it ends."),
-    h("button",{class:"btn soft",type:"button",onclick:()=>{edit="rename";render()}},"Add agreement dates"));
-  const op=normPhone(u.ownerPhone);
-  const renew=h("button",{class:"btn ghost",type:"button"},"Renewed");
-  let t;renew.addEventListener("click",()=>{
-    if(renew.dataset.a){clearTimeout(t);const ns=addDays(a.end,1),ne=addDays(addMonths(ns,agMonths(u)),-1);run(async()=>{await db.doc("units/"+u.id).update({agStart:ns});toast("Agreement renewed","Now runs until "+fmtD(ne))})}
-    else{renew.dataset.a="1";renew.textContent="Tap again to confirm";t=setTimeout(()=>{delete renew.dataset.a;renew.textContent="Renewed"},4000)}});
-  return h("div",{class:"panel"},
-    h("div",{style:"display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"},
-      h("div",{},h("div",{class:"role"},"Rental agreement"),h("b",{},"Last day: "+fmtD(a.end)),h("div",{class:"sub"},fmtD(u.agStart)+" to "+fmtD(a.end)+" \u00b7 "+agMonths(u)+" months")),
-      h("span",{class:"badge "+a.cls},a.txt)),
-    h("div",{class:"acts",style:"margin-top:10px"},...[
-      op&&a.n<=AGWARN?h("a",{class:"btn wa",href:"https://wa.me/"+op.slice(1)+"?text="+encodeURIComponent(agMsg(u)),target:"_blank",rel:"noopener"},ico("wa"),"Tell owner"):null,
-      a.n<=AGWARN?renew:null,
-      h("button",{class:"btn ghost",type:"button",onclick:()=>{edit="rename";render()}},"Edit dates")].filter(Boolean)));
-}
+const agrMsg=a=>{const g=agrState(a),P=PRO();
+  return "Hello"+(a.owner?" "+a.owner:"")+", the rental agreement for "+(a.prop||"your property")+(a.party?" with "+a.party:"")+(g&&g.n<0?" ended on ":" ends on ")+fmtD(g&&g.end)+". Please let me know if you would like to renew it, so the new agreement can be arranged in time."+(P.name?" - "+P.name:"")};
 function attention(){
   const o=[];
   units.forEach(u=>{const s=rentState(u);if(s.i.set&&s.i.bal>0)o.push({k:s.over?"bad":"warn",t:s.over?"Rent overdue":"Rent due",s:u.name+" \u00b7 "+money(s.i.bal),go:()=>{choose(u.id);sec="rent";render()}})});
-  units.forEach(u=>{const g=agState(u);if(g&&g.n<=AGWARN)o.push({k:g.cls==="bad"?"bad":"warn",t:g.n<0?"Agreement expired":"Agreement ending",s:u.name+" \u00b7 "+g.txt,go:()=>{choose(u.id);window.scrollTo(0,0);render()}})});
+  D.agreements.filter(a=>a.status!=="closed").forEach(a=>{const g=agrState(a);if(g&&g.n<=AGWARN)o.push({k:g.cls==="bad"?"bad":"warn",t:g.n<0?"Agreement expired":"Agreement ending",s:(a.prop||"Agreement")+" \u00b7 "+g.txt,go:()=>{mode="biz";bsec="agr";window.scrollTo(0,0);render()}})});
   Object.values(dealMap()).forEach(a=>{const b=dealBal(a);if(b>0.009){const r=a[a.length-1];o.push({k:"warn",t:"Brokerage pending",s:r.client+" \u00b7 "+money(b),go:()=>{mode="biz";bsec="rec";window.scrollTo(0,0);render()}})}});
   const t=today();
   D.items.forEach(it=>{
@@ -1930,8 +1949,7 @@ function renderHome(){
           h("span",{class:"pamt "+s.cls},s.amt?s.amt+" ":"",h("small",{},s.lbl)),
           h("span",{class:"sub"},(u.tenantName||"No tenant added")+(s.i.rent?" \u00b7 "+money(s.i.rent)+" per month":"")),
           u.address?h("span",{class:"sub"},u.address):null,
-          h("span",{class:"sub"},n+" item"+(n===1?"":"s")),
-          (()=>{const g=agState(u);return g?h("span",{class:"sub",style:g.cls==="good"?"":"font-weight:700;color:var(--"+(g.cls==="bad"?"bad":"warn")+")"},"Agreement "+g.txt):null})())),
+          h("span",{class:"sub"},n+" item"+(n===1?"":"s")))),
       (s.i.set||tp)?h("div",{class:"pacts"},
         s.i.set?h("button",{class:"btn",type:"button",onclick:()=>openRent(u)},"Record rent"):null,
         tp?h("a",{class:"btn soft",href:"tel:"+tp},ico("call"),"Call"):null,
@@ -1950,7 +1968,7 @@ function renderHead(u){
     h("div",{},h("h2",{},u.name),h("div",{class:"sub"},u.address||"No address added")),
     h("span",{class:"badge "+(i.bal>0?"bad":"good")},i.bal>0?"Outstanding "+money(i.bal):i.bal<0?"Advance "+money(-i.bal):"Rent up to date"));
   const msg=i.bal>0?"Hello"+(u.tenantName?" "+u.tenantName:"")+", rent of "+money(i.bal)+" for "+u.name+" is pending. Please pay at the earliest.":"";
-  $("people").replaceChildren(agPanel(u),person("Owner",u.ownerName,u.ownerPhone,(agState(u)&&agState(u).n<=AGWARN)?agMsg(u):""),person("Tenant",u.tenantName,u.tenantPhone,msg));
+  $("people").replaceChildren(person("Owner",u.ownerName,u.ownerPhone,""),person("Tenant",u.tenantName,u.tenantPhone,msg));
 }
 function person(role,name,phone,msg){
   const p=normPhone(phone);
@@ -1972,7 +1990,7 @@ function renderEditor(u){
   const f=h("form",{onsubmit:e=>{
     e.preventDefault();
     const d=new FormData(f),g=k=>(d.get(k)||"").trim();
-    const rec={name:g("name"),address:g("address"),rentMode:g("rentMode")==="item"?"item":"package",rent:Math.max(0,Number(d.get("rent"))||0),start:g("start"),ownerName:g("ownerName"),ownerPhone:normPhone(g("ownerPhone")),tenantName:g("tenantName"),tenantPhone:normPhone(g("tenantPhone")),agStart:g("agStart"),agMonths:Math.max(1,Math.round(Number(d.get("agMonths"))||11))};
+    const rec={name:g("name"),address:g("address"),rentMode:g("rentMode")==="item"?"item":"package",rent:Math.max(0,Number(d.get("rent"))||0),start:g("start"),ownerName:g("ownerName"),ownerPhone:normPhone(g("ownerPhone")),tenantName:g("tenantName"),tenantPhone:normPhone(g("tenantPhone"))};
     if(!rec.name)return;
     const m=edit;edit=null;render();
     if(m==="add")run(async()=>{const x=await db.collection("units").add(Object.assign(rec,{created:Date.now()}));choose(x.id)});
@@ -1986,7 +2004,6 @@ function renderEditor(u){
     Object.assign(fld("start","Rent starts from","","month"),{className:"pk"}),
     fld("ownerName","Owner name"),fld("ownerPhone","Owner phone","+91 98765 43210","tel"),
     fld("tenantName","Tenant name"),fld("tenantPhone","Tenant phone","+91 98765 43210","tel"),
-    fld("agStart","Agreement start date (for renewal reminder)","","date"),fld("agMonths","Agreement length (months)","11","number"),
     h("p",{class:"hint"},"Phone numbers without a country code are saved as +91 (India). For a new tenant, change 'Rent starts from' to their first month."),
     h("button",{class:"btn",type:"submit"},edit==="add"?"Add property":"Save changes"),
     h("button",{class:"btn ghost",type:"button",onclick:()=>{edit=null;render()}},"Cancel"));
@@ -2231,13 +2248,13 @@ function dealMap(){const m={};RC().slice().sort(byDate).forEach(r=>{const k=r.de
 const dealBal=a=>r2(a[a.length-1].total-S(a,"received"));
 
 function renderBiz(){
-  $("bseg").replaceChildren(...[["rec","Receipts"],["day","Day book"],["books","Books"],["card","Card"]].map(([k,t])=>h("button",{class:"tab","aria-pressed":bsec===k,onclick:()=>{bsec=k;render()}},t)));
-  $("brec").hidden=bsec!=="rec";$("bday").hidden=bsec!=="day";$("bcard").hidden=bsec!=="card";$("bbooks").hidden=bsec!=="books";
+  $("bseg").replaceChildren(...[["rec","Receipts"],["agr","Agreements"],["day","Day book"],["books","Books"],["card","Card"]].map(([k,t])=>h("button",{class:"tab","aria-pressed":bsec===k,onclick:()=>{bsec=k;render()}},t)));
+  $("brec").hidden=bsec!=="rec";$("bday").hidden=bsec!=="day";$("bcard").hidden=bsec!=="card";$("bagr").hidden=bsec!=="agr";$("bbooks").hidden=bsec!=="books";
   const dl=dealMap();let pend=0;
   Object.values(dl).forEach(a=>{pend+=Math.max(0,dealBal(a))});
   pend=r2(pend);
   $("total").textContent="Pending "+money(pend);
-  if(bsec==="rec")renderReceipts(dl,pend);else if(bsec==="day")renderDay();else if(bsec==="card")renderCard();else renderBooks(pend);
+  if(bsec==="rec")renderReceipts(dl,pend);else if(bsec==="day")renderDay();else if(bsec==="agr")renderAgreements();else if(bsec==="card")renderCard();else renderBooks(pend);
 }
 function rcCalc(){
   const b=r2($("rb").value),rate=Number($("rg").value)||0,gst=r2(b*rate/100),total=r2(b+gst);
@@ -2274,6 +2291,63 @@ function startFollow(r,bal){
   $("rcd").open=true;rcSync();
   try{$("rcd").scrollIntoView({behavior:"smooth"})}catch(e){}
 }
+function renderAgreements(){
+  const P=PRO(),list=D.agreements.slice().sort((a,b)=>(agrEnd(a)||"9").localeCompare(agrEnd(b)||"9"));
+  const act=list.filter(a=>a.status!=="closed"),done=list.filter(a=>a.status==="closed");
+  const soon=act.filter(a=>{const g=agrState(a);return g&&g.n<=AGWARN}).length;
+  $("total").textContent=soon?soon+" to renew":act.length+" agreement"+(act.length===1?"":"s");
+  const row=a=>{
+    const g=agrState(a),op=normPhone(a.ownerPhone),rc=a.receiptId?RC().find(r=>r.id===a.receiptId):null;
+    let t;const renew=h("button",{class:"btn ghost",type:"button"},"Renewed");
+    renew.addEventListener("click",()=>{
+      if(renew.dataset.a){clearTimeout(t);const ns=addDays(g.end,1);run(async()=>{await db.doc("agreements/"+a.id).update({start:ns});toast("Agreement renewed","Now runs until "+fmtD(agrEnd(Object.assign({},a,{start:ns}))))})}
+      else{renew.dataset.a="1";renew.textContent="Tap again to confirm";t=setTimeout(()=>{delete renew.dataset.a;renew.textContent="Renewed"},4000)}});
+    const stop=h("button",{class:"btn ghost",type:"button"},"Not renewing");
+    let t2;stop.addEventListener("click",()=>{
+      if(stop.dataset.a){clearTimeout(t2);run(()=>db.doc("agreements/"+a.id).update({status:"closed"}))}
+      else{stop.dataset.a="1";stop.textContent="Tap again to close it";t2=setTimeout(()=>{delete stop.dataset.a;stop.textContent="Not renewing"},4000)}});
+    return h("div",{class:"ag"},
+      h("div",{class:"top"},h("b",{},a.prop||"Agreement"),g?h("span",{class:"badge "+(a.status==="closed"?"":g.cls)},a.status==="closed"?"Closed":g.txt):null),
+      h("div",{class:"sub"},"Owner: "+(a.owner||"-")+(a.party?" \u00b7 Tenant: "+a.party:"")),
+      g?h("div",{class:"sub"},fmtD(a.start)+" to "+fmtD(g.end)+" \u00b7 "+agrMonths(a)+" months"+(a.rent?" \u00b7 rent "+money(a.rent):"")):null,
+      rc?h("div",{class:"sub"},"Receipt "+rc.no):(a.rcNo?h("div",{class:"sub"},"Receipt "+a.rcNo):h("div",{class:"sub"},"No brokerage receipt linked")),
+      a.note?h("div",{class:"sub"},a.note):null,
+      h("div",{class:"acts"},...[
+        op?h("a",{class:"btn wa",href:"https://wa.me/"+op.slice(1)+"?text="+encodeURIComponent(agrMsg(a)),target:"_blank",rel:"noopener"},ico("wa"),"Tell owner"):null,
+        op?h("a",{class:"btn soft",href:"tel:"+op},ico("call"),"Call owner"):null,
+        a.status!=="closed"&&g&&g.n<=AGWARN?renew:null,
+        a.status!=="closed"&&g&&g.n<=AGWARN?stop:null,
+        del("agreements",a,"agreement")].filter(Boolean)));
+  };
+  $("agl").replaceChildren(...[
+    h("h2",{class:"ftitle"},"Rental agreements"),
+    h("div",{class:"sub",style:"margin:-6px 0 6px"},"You get a reminder 30 days before an agreement ends."),
+    ...(act.length?act.map(row):[h("div",{class:"empty"},"No agreements yet. Add one below, or tick it while making a brokerage receipt.")]),
+    done.length?h("details",{},h("summary",{class:"sub",style:"margin-top:8px;cursor:pointer"},"Closed agreements ("+done.length+")"),...done.map(row)):null].filter(Boolean));
+}
+$("agf").addEventListener("submit",e=>{
+  e.preventDefault();if(!db)return;
+  const x=e.target.elements,v=n=>x[n].value.trim();
+  const rec={prop:v("prop"),owner:v("owner"),ownerPhone:normPhone(v("ownerPhone")),party:v("party"),partyPhone:normPhone(v("partyPhone")),start:x.start.value,months:Math.max(1,Math.round(Number(x.months.value)||11)),rent:Number(x.rent.value)||0,note:v("note"),receiptId:"",status:"active",created:Date.now()};
+  if(!rec.prop||!rec.start)return;
+  run(()=>db.collection("agreements").add(rec)).then(ok=>{if(ok){e.target.reset();$("agd").open=false;status("Agreement saved. You will be reminded 30 days before it ends.")}});
+});
+let agrKey="";
+function syncAgr(){
+  const s=$("ragr");if(!s)return;
+  const ex=D.agreements.filter(a=>!a.receiptId&&a.status!=="closed"),key=JSON.stringify(ex.map(a=>[a.id,a.prop,a.owner]));
+  if(key===agrKey)return;agrKey=key;
+  const v=s.value;
+  s.replaceChildren(h("option",{value:""},"No agreement for this deal"),h("option",{value:"new"},"Save a new agreement with this receipt"),...ex.map(a=>h("option",{value:a.id},"Link existing: "+(a.prop||"").slice(0,38)+" ("+(a.owner||"owner")+")")));
+  s.value=[...s.options].some(o=>o.value===v)?v:"";
+}
+function agrToggle(){
+  const f=$("rcf").elements,n=f.agr.value==="new";
+  $("ragf").hidden=!n;f.agStart.required=n;
+  if(n&&!f.agStart.value)f.agStart.value=f.date.value||today();
+}
+$("ragr").addEventListener("change",agrToggle);
+$("rcf").elements.kind.addEventListener("change",e=>{if(/rent|licen|lease/i.test(e.target.value)&&$("rcf").elements.agr.value===""){syncAgr();$("rcf").elements.agr.value="new"}agrToggle()});
 function renderReceipts(dl,pend){
   const [f,t]=rangeFor("fy"),rcs=RC(),P=PRO();
   const gstColl=r2(S(rcs.map(r=>({a:gstSplit(r).gst})),"a")),gstPaid=r2(S(D.bizbooks.filter(x=>x.kind==="gstpaid")));
@@ -2284,6 +2358,7 @@ function renderReceipts(dl,pend){
   const key=JSON.stringify([P.upiShow,P.signName,P.name,P.phone,P.phone2,P.upi,P.address,P.rera,P.gstin,P.person,P.tagline,P.email]);
   if(pBuilt!==key){pBuilt=key;const e=$("bpf").elements;["name","phone","phone2","upi","address","rera","gstin","person","tagline","email","signName","upiShow"].forEach(k=>{e[k].value=P[k]||(k==="upiShow"?"1":"")})}
   $("bpd").querySelector("summary").textContent=P.name?"Business details: "+P.name:"Add your business details (printed on receipts)";
+  syncAgr();
   $("clients").replaceChildren(...[...new Set(rcs.map(r=>r.client).filter(Boolean))].map(n=>h("option",{value:n})));
   if(!rgTouched&&!follow)$("rg").value=P.gstin?"18":"0";
   rcSync();
@@ -2846,7 +2921,12 @@ $("rcf").addEventListener("submit",async e=>{
   const rec={fy,seq,no:(PRO().rcPrefix||"BR")+"/"+String(seq).padStart(2,"0")+"/"+(2000+Number(String(fy).slice(0,2))),date,client:x.client.value.trim(),phone:normPhone(x.phone.value),prop:x.prop.value.trim(),kind:x.kind.value,dealValue:Number(x.dealValue.value)||0,pct:Number(x.pct.value)||0,brokerage:c.b,gstRate:c.rate,total:c.total,received:got,mode:x.mode.value,ref:x.ref.value.trim(),desc:x.desc.value.trim(),owner:x.owner.value.trim(),sub:x.sub.value.trim(),qr:x.qr.value,note:x.note.value.trim(),dealId:follow?follow.dealId:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
   let id=null;
   const ok=await run(async()=>{const r=await db.collection("receipts").add(rec);id=r.id});
-  if(ok&&id){lastRec=Object.assign({id},rec);follow=null;rTouched=false;rgTouched=false;f.reset();x.date.value=today();setFollowBanner("");$("rcd").open=false;rcId=id;render()}
+  if(ok&&id){
+    const ag=x.agr.value;
+    if(ag){const agd={owner:x.owner.value.trim()||"Owner",ownerPhone:normPhone(x.agOwnerPhone.value),party:rec.client,partyPhone:rec.phone,prop:rec.prop,start:x.agStart.value||date,months:Math.max(1,Math.round(Number(x.agMonths.value)||11)),rent:0,note:"",receiptId:id,rcNo:rec.no,dealId:rec.dealId,status:"active",created:Date.now()};
+      const ok2=await run(async()=>{if(ag==="new")await db.collection("agreements").add(agd);else await db.doc("agreements/"+ag).update({receiptId:id,rcNo:rec.no,dealId:rec.dealId})});
+      if(ok2)status("Agreement saved. You will be reminded 30 days before it ends.")}
+    lastRec=Object.assign({id},rec);follow=null;rTouched=false;rgTouched=false;f.reset();agrToggle();x.date.value=today();setFollowBanner("");$("rcd").open=false;rcId=id;render()}
 });
 $("bef").addEventListener("submit",e=>{
   e.preventDefault();if(!db)return;
@@ -2857,6 +2937,26 @@ $("bef").addEventListener("submit",e=>{
 $("nA").addEventListener("click",()=>{mode="acc";render()});
 render();
 let started=false;
+/* ---- light / dark / auto (per device) ---- */
+(function(){
+  const ORDER=["auto","light","dark"],LBL={auto:"Auto",light:"Light",dark:"Dark"},NAMES={auto:"Auto (follows your phone)",light:"Light",dark:"Dark"};
+  let t="auto";try{t=localStorage.getItem("theme")||"auto"}catch(e){}
+  if(ORDER.indexOf(t)<0)t="auto";
+  function apply(){
+    const r=document.documentElement;
+    if(t==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",t);
+    const b=document.getElementById("themeBtn");
+    if(b){b.textContent=LBL[t];b.title=NAMES[t]}
+    const dark=t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+    const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#0b3a40":"#0f5c63");
+  }
+  apply();
+  document.getElementById("themeBtn").addEventListener("click",()=>{
+    t=ORDER[(ORDER.indexOf(t)+1)%3];try{localStorage.setItem("theme",t)}catch(e){}
+    apply();const s=document.getElementById("status");if(s){s.textContent="Theme: "+NAMES[t];setTimeout(()=>{if(s.textContent==="Theme: "+NAMES[t])s.textContent=""},1800)}
+  });
+  if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",apply)}catch(e){}
+})();
 /* ---- demo mode: in-memory sample data for the Play Store reviewer login. Nothing is saved or sent anywhere. ---- */
 window.demoShim=function(){
   window.__demo=true;
@@ -2867,9 +2967,9 @@ window.demoShim=function(){
   const ym=k=>addM(nowM(),-k),dd=(k,d)=>ym(k)+"-"+String(d).padStart(2,"0");
   const fyOf=s=>{const y=+s.slice(2,4),m=+s.slice(5,7);return m>=4?y+"-"+(y+1):(y-1)+"-"+y};
   const U1="Sunrise Apartments, Flat 4B",U2="Green Valley Shop 12";
-  P("units","d1",{agStart:addDays(addMonths(today(),-5),0),agMonths:11,name:U1,address:"MG Road, Pune",rentMode:"package",rent:18000,start:ym(5),ownerName:"Suresh Patil",ownerPhone:"+919800000011",tenantName:"Rahul Mehta",tenantPhone:"+919800000012"});
-  P("units","d2",{agStart:addDays(addMonths(today(),-11),-3),agMonths:11,name:U2,address:"Station Road, Nashik",rentMode:"item",ownerName:"Meena Joshi",ownerPhone:"+919800000013",tenantName:"Kiran Traders",tenantPhone:"+919800000014"});
-  P("units","d3",{agStart:addDays(addMonths(today(),-11),21),agMonths:11,name:"Lotus Heights 2BHK",address:"Baner, Pune",rentMode:"package",rent:15000,start:ym(0),ownerName:"Suresh Patil",ownerPhone:"+919800000011",tenantName:"Priya Nair",tenantPhone:"+919800000015"});
+  P("units","d1",{name:U1,address:"MG Road, Pune",rentMode:"package",rent:18000,start:ym(5),ownerName:"Suresh Patil",ownerPhone:"+919800000011",tenantName:"Rahul Mehta",tenantPhone:"+919800000012"});
+  P("units","d2",{name:U2,address:"Station Road, Nashik",rentMode:"item",ownerName:"Meena Joshi",ownerPhone:"+919800000013",tenantName:"Kiran Traders",tenantPhone:"+919800000014"});
+  P("units","d3",{name:"Lotus Heights 2BHK",address:"Baner, Pune",rentMode:"package",rent:15000,start:ym(0),ownerName:"Suresh Patil",ownerPhone:"+919800000011",tenantName:"Priya Nair",tenantPhone:"+919800000015"});
   const it=(id,u,un,name,o)=>P("items",id,Object.assign({unitId:u,name,qty:1,elec:false,firstUnit:u,firstName:un},o));
   it("i1","d1",U1,"Queen bed",{installed:dd(5,1),firstDate:dd(5,1)});
   it("i2","d1",U1,"Washing machine",{model:"Whirlpool",elec:true,installed:dd(5,1),firstDate:dd(5,1)});
@@ -2888,6 +2988,9 @@ window.demoShim=function(){
   P("payments","p5",{unitId:"d2",amount:2200,mode:"Cash",date:dd(2,5),note:""});
   P("books","b1",{kind:"expense",title:"Property tax",amount:8200,date:dd(3,15),unitId:"d1"});
   P("books","b2",{kind:"asset",title:"Cash in bank",amount:150000,date:dd(0,1),unitId:""});
+  P("agreements","g1",{prop:"2BHK Flat 304, Sunrise Apartments, Pune",owner:"Suresh Patil",ownerPhone:"+919800000011",party:"Anil Kapoor",partyPhone:"+919800000021",start:addDays(addMonths(today(),-11),20),months:11,rent:0,note:"",receiptId:"r1",rcNo:"BR/1",status:"active"});
+  P("agreements","g2",{prop:"Shop 7, Green Valley, Nashik",owner:"Meena Joshi",ownerPhone:"+919800000013",party:"Kiran Traders",partyPhone:"+919800000014",start:addMonths(today(),-3),months:11,rent:22000,note:"Deal not done yet, only the agreement",receiptId:"",status:"active"});
+  P("agreements","g3",{prop:"Office 2, Baner Heights, Pune",owner:"Ravi Deshmukh",ownerPhone:"+919800000016",party:"Sneha Iyer",partyPhone:"+919800000017",start:addDays(addMonths(today(),-11),-6),months:11,rent:30000,note:"",receiptId:"",status:"active"});
   P("bizprofile","bp",{name:"Sample Realty Services",phone:"+919800000000",address:"Shop 5, Main Road, Pune 411001",rera:"P00000000000",gstin:"",person:"Your Name",tagline:"Property consultant \u00b7 Sales \u00b7 Rentals",email:"hello@example.com"});
   const d1=dd(1,5),d2=dd(0,1),f1=fyOf(d1),f2=fyOf(d2),s2=f1===f2?2:1;
   P("receipts","r1",{fy:f1,seq:1,no:"BR/"+f1+"/001",date:d1,client:"Anil Kapoor",phone:"+919800000021",prop:"2BHK Flat 304, Sunrise Apartments, Pune",kind:"Sale",dealValue:6500000,pct:1,brokerage:65000,gstRate:0,total:65000,received:65000,mode:"UPI",note:"",dealId:"dm1"});

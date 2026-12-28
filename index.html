@@ -359,6 +359,11 @@ details.panel>summary{min-height:52px;display:flex;align-items:center;justify-co
 .pacts,.acts,.btns{flex-wrap:wrap}
 label{display:grid;gap:6px;font-weight:600}
 form{display:grid;gap:14px}
+.repbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;color:var(--ink);background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:18px;padding:18px;min-height:78px;cursor:pointer}
+.repbtn b{display:block;font-size:1.12rem}.repbtn small{display:block;color:var(--mute);font-size:.95rem;margin-top:3px}.repbtn i{font-style:normal;font-size:2rem;color:var(--g1);line-height:1}
+:root[data-theme="light"] .repbtn{background:var(--card)}
+#bback{display:grid;gap:8px;justify-items:start}.subttl{font-size:1.35rem}
+#bseg{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 </style>
 </head>
 <body>
@@ -459,6 +464,7 @@ form{display:grid;gap:14px}
   </div>
 <div id="bizView" class="sec" hidden>
     <div class="seg" id="bseg"></div>
+    <div id="bback" hidden></div><div id="brep" class="sec" hidden></div>
     <div id="brec" class="sec">
       <div class="tiles" id="btiles"></div>
       <details class="panel add" id="bpd"><summary>Add your business details (printed on receipts)</summary>
@@ -2654,13 +2660,20 @@ function dealMap(){const m={};RC().slice().sort(byDate).forEach(r=>{const k=r.de
 const dealBal=a=>r2(a[a.length-1].total-S(a,"received"));
 
 function renderBiz(){
-  $("bseg").replaceChildren(...[["rec","Receipts"],["agr","Agreements"],["f6","Form 6"],["day","Day book"],["books","Books"],["card","Card"]].map(([k,t])=>h("button",{class:"tab","aria-pressed":bsec===k,onclick:()=>{bsec=k;render()}},t)));
+  const SUB=[["f6","RERA Form 6","Half-yearly report, filled from your receipts"],["day","Day book","Every receipt and payment, day by day"],["books","Books and Tally","Income, expenses and the file for Tally"],["card","Visiting card","Your digital card to share"]];
+  const inRep=bsec==="rep"||SUB.some(x=>x[0]===bsec);
+  $("bseg").replaceChildren(...[["rec","Receipts"],["agr","Agreements"],["rep","Reports"]].map(([k,t])=>h("button",{class:"tab","aria-pressed":k==="rep"?inRep:bsec===k,onclick:()=>{bsec=k;window.scrollTo(0,0);render()}},t)));
+  $("brep").hidden=bsec!=="rep";
+  $("brep").replaceChildren(...SUB.map(([k,t,d])=>h("button",{class:"repbtn",type:"button",onclick:()=>{bsec=k;window.scrollTo(0,0);render()}},h("span",{},h("b",{},t),h("small",{},d)),h("i",{},"\u203a"))));
+  const sub=SUB.find(x=>x[0]===bsec);
+  $("bback").hidden=!sub;
+  $("bback").replaceChildren(...(sub?[h("button",{class:"btn ghost",type:"button",onclick:()=>{bsec="rep";window.scrollTo(0,0);render()}},"\u2039  Back to Reports"),h("h2",{class:"subttl"},sub[1])]:[]));
   $("brec").hidden=bsec!=="rec";$("bday").hidden=bsec!=="day";$("bcard").hidden=bsec!=="card";$("bagr").hidden=bsec!=="agr";$("bf6").hidden=bsec!=="f6";$("bbooks").hidden=bsec!=="books";
   const dl=dealMap();let pend=0;
   Object.values(dl).forEach(a=>{pend+=Math.max(0,dealBal(a))});
   pend=r2(pend);
   $("total").textContent="Pending "+money(pend);
-  if(bsec==="rec")renderReceipts(dl,pend);else if(bsec==="day")renderDay();else if(bsec==="agr")renderAgreements();else if(bsec==="f6")renderF6();else if(bsec==="card")renderCard();else renderBooks(pend);
+  if(bsec==="rec")renderReceipts(dl,pend);else if(bsec==="day")renderDay();else if(bsec==="agr")renderAgreements();else if(bsec==="f6")renderF6();else if(bsec==="card")renderCard();else if(bsec==="books")renderBooks(pend);
 }
 function rcCalc(){
   const b=r2($("rb").value),rate=Number($("rg").value)||0,gst=r2(b*rate/100),total=r2(b+gst);

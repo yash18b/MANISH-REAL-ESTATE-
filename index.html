@@ -364,6 +364,24 @@ form{display:grid;gap:14px}
 :root[data-theme="light"] .repbtn{background:var(--card)}
 #bback{display:grid;gap:8px;justify-items:start}.subttl{font-size:1.35rem}
 #bseg{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+
+#themeBtn{padding:0!important;border:0!important;background:transparent!important;min-width:0;width:76px;height:40px;flex:none}
+#themeBtn .trk{position:relative;display:block;width:76px;height:40px;border-radius:999px;background:linear-gradient(135deg,#ffe9a8,#f6c75c);border:1px solid rgba(138,106,20,.5);transition:background .35s,border-color .35s;overflow:hidden;box-shadow:inset 0 2px 6px rgba(0,0,0,.15)}
+#themeBtn.on .trk{background:linear-gradient(135deg,#0d2a33,#0B1114);border-color:rgba(201,169,106,.55);box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 0 14px rgba(31,122,114,.35)}
+#themeBtn svg{position:absolute;top:10px;width:20px;height:20px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s}
+#themeBtn .sun{right:10px;stroke:#8a6a14;opacity:.9}#themeBtn .moon{left:10px;stroke:#E8D3A0;fill:#E8D3A0;opacity:.0}
+#themeBtn.on .sun{opacity:0}#themeBtn.on .moon{opacity:.9}
+#themeBtn .thumb{position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:#fffdf5;box-shadow:0 2px 8px rgba(0,0,0,.35);transition:transform .38s cubic-bezier(.5,1.6,.4,1),background .3s}
+#themeBtn.on .thumb{transform:translateX(36px);background:linear-gradient(135deg,#E8D3A0,#C9A96A)}
+#themeBtn:focus-visible{outline:3px solid #C9A96A;outline-offset:3px;border-radius:999px}
+.fgrp{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px}
+.fgt{font-weight:700;color:var(--g1);font-size:1rem}
+:root[data-theme="light"] .fgt{color:#6a500e}
+.choice{display:grid;gap:10px}
+.opt{display:flex!important;grid-template-columns:none;align-items:center;gap:12px;padding:14px;border:2px solid var(--line);border-radius:14px;cursor:pointer;min-height:64px;font-weight:400}
+.opt input{width:24px;height:24px;flex:none;accent-color:#C9A96A;margin:0}
+.opt b{display:block;font-size:1.05rem}.opt small{display:block;color:var(--mute);font-size:.92rem;margin-top:2px}
+.opt:has(input:checked){border-color:var(--g1);background:var(--soft)}
 </style>
 </head>
 <body>
@@ -2379,7 +2397,7 @@ function renderHead(u){
     h("div",{},h("h2",{},u.name),h("div",{class:"sub"},u.address||"No address added")),
     h("span",{class:"badge "+(i.bal>0?"bad":"good")},i.bal>0?"Outstanding "+money(i.bal):i.bal<0?"Advance "+money(-i.bal):"Rent up to date"));
   const msg=i.bal>0?"Hello"+(u.tenantName?" "+u.tenantName:"")+", rent of "+money(i.bal)+" for "+u.name+" is pending. Please pay at the earliest.":"";
-  $("people").replaceChildren(person("Owner",u.ownerName,u.ownerPhone,""),person("Tenant",u.tenantName,u.tenantPhone,msg));
+  $("people").replaceChildren(person("Tenant",u.tenantName,u.tenantPhone,msg),person("Owner",u.ownerName,u.ownerPhone,""));
 }
 function person(role,name,phone,msg){
   const p=normPhone(phone);
@@ -2396,12 +2414,12 @@ function renderEditor(u){
   if(key===edBuilt)return;
   edBuilt=key;
   if(!edit){box.replaceChildren();return}
-  const v=edit==="rename"&&u?u:{start:nowM()};
+  const v=edit==="rename"&&u?Object.assign({},u,{startDate:u.startDate||(u.start?u.start+"-01":today())}):{startDate:today()};
   const fld=(n,l,ph,type)=>h("label",{},l,h("input",{name:n,type:type||"text",placeholder:ph||"",value:v[n]==null?"":v[n]}));
   const f=h("form",{onsubmit:e=>{
     e.preventDefault();
     const d=new FormData(f),g=k=>(d.get(k)||"").trim();
-    const rec={name:g("name"),address:g("address"),rentMode:g("rentMode")==="item"?"item":"package",rent:Math.max(0,Number(d.get("rent"))||0),start:g("start"),ownerName:g("ownerName"),ownerPhone:normPhone(g("ownerPhone")),tenantName:g("tenantName"),tenantPhone:normPhone(g("tenantPhone"))};
+    const rec={name:g("name"),address:g("address"),rentMode:g("rentMode")==="item"?"item":"package",rent:Math.max(0,Number(d.get("rent"))||0),start:(g("startDate")||today()).slice(0,7),startDate:g("startDate")||today(),ownerName:g("ownerName"),ownerPhone:normPhone(g("ownerPhone")),tenantName:g("tenantName"),tenantPhone:normPhone(g("tenantPhone"))};
     if(!rec.name)return;
     const m=edit;edit=null;render();
     if(m==="add")run(async()=>{const x=await db.collection("units").add(Object.assign(rec,{created:Date.now()}));choose(x.id)});
@@ -2409,17 +2427,19 @@ function renderEditor(u){
   }},
     fld("name","Building / property name","Sunrise Apartments, Flat 4B"),
     fld("address","Address","Street, area, city"),
-    h("label",{},"How is rent charged here?",h("select",{name:"rentMode",onchange:e=>{const it=e.target.value==="item";f.querySelectorAll(".pk").forEach(x=>x.hidden=it)}},
-      h("option",{value:"package"},"One package price for this tenant"),h("option",{value:"item"},"Per item (set rent on each item)"))),
-    Object.assign(fld("rent","Package rent per month (\u20b9)","","number"),{className:"pk"}),
-    Object.assign(fld("start","Rent starts from","","month"),{className:"pk"}),
-    fld("ownerName","Owner name"),fld("ownerPhone","Owner phone","+91 98765 43210","tel"),
-    fld("tenantName","Tenant name"),fld("tenantPhone","Tenant phone","+91 98765 43210","tel"),
-    h("p",{class:"hint"},"Phone numbers without a country code are saved as +91 (India). For a new tenant, change 'Rent starts from' to their first month."),
+    h("div",{class:"fgrp"},h("div",{class:"fgt"},"Tenant \u2013 the person who pays you rent"),fld("tenantName","Tenant name"),fld("tenantPhone","Tenant phone","+91 98765 43210","tel")),
+    h("div",{class:"fgrp"},h("div",{class:"fgt"},"How is rent charged here?"),
+      h("div",{class:"choice"},
+        ...[["package","One price for everything","Example: \u20b918,000 a month for all items"],["item","Price for each item","Set rent on every item separately"]].map(([val,t,d])=>
+          h("label",{class:"opt"},h("input",{type:"radio",name:"rentMode",value:val,onchange:()=>{const it=f.elements.rentMode.value==="item";f.querySelectorAll(".pk").forEach(x=>x.hidden=it)}}),h("span",{},h("b",{},t),h("small",{},d)))))),
+    Object.assign(fld("rent","Monthly rent (\u20b9)","","number"),{className:"pk"}),
+    Object.assign(fld("startDate","Rent starts from (pick the date)","","date"),{className:"pk"}),
+    h("div",{class:"fgrp"},h("div",{class:"fgt"},"Property owner \u2013 only for your information"),fld("ownerName","Owner name (optional)"),fld("ownerPhone","Owner phone (optional)","+91 98765 43210","tel")),
+    h("p",{class:"hint"},"Phone numbers without a country code are saved as +91 (India). For a new tenant, set 'Rent starts from' to the date they took the items."),
     h("button",{class:"btn",type:"submit"},edit==="add"?"Add property":"Save changes"),
     h("button",{class:"btn ghost",type:"button",onclick:()=>{edit=null;render()}},"Cancel"));
   f.elements.name.required=true;
-  f.elements.rentMode.value=v.rentMode==="item"?"item":"package";f.querySelectorAll(".pk").forEach(x=>x.hidden=f.elements.rentMode.value==="item");
+  const rmv=v.rentMode==="item"?"item":"package";[...f.querySelectorAll("input[name=rentMode]")].forEach(r=>r.checked=r.value===rmv);f.querySelectorAll(".pk").forEach(x=>x.hidden=rmv==="item");
   box.replaceChildren(h("div",{class:"panel"},h("h2",{class:"ftitle"},edit==="add"?"New property":"Edit property"),f));
   f.elements.name.focus();
 }
@@ -2499,7 +2519,7 @@ function renderRent(u,i){
       rows.push(row("Rent per month now ("+pl(i.items,"item")+")",money(i.rent)));
       D.items.filter(x=>x.unitId===u.id&&Number(x.rent)>0).forEach(x=>rows.push(row("\u00a0\u00a0"+x.name+(x.qty>1?" x"+x.qty:""),money(x.rent))));
       rows.push(row("Rent counted from",fmtM(i.first)));
-    }else{rows.push(row("Rent per month",money(u.rent)));rows.push(row("Rent starts from",fmtM(u.start)))}
+    }else{rows.push(row("Rent per month",money(u.rent)));rows.push(row("Rent starts from",u.startDate?fmtD(u.startDate):fmtM(u.start)))}
     rows.push(row("Rent due so far"+(item?"":" ("+pl(i.n,"month")+")"),money(i.accrued)));
     rows.push(row("Payments received",money(i.recv),"pos"));
     const m=i.rent||u.rent||1;
@@ -3365,14 +3385,16 @@ let started=false;
     const r=document.documentElement;
     if(t==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",t);
     const b=document.getElementById("themeBtn");
-    if(b){b.textContent=LBL[t];b.title=NAMES[t]}
+    const isDark=t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+    if(b){if(!b.firstChild)b.innerHTML='<span class="trk"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.5z"/></svg><span class="thumb"></span></span>';
+      b.setAttribute("role","switch");b.setAttribute("aria-checked",String(isDark));b.setAttribute("aria-label","Dark mode");b.title=isDark?"Dark mode on":"Light mode on";b.classList.toggle("on",isDark)}
     const dark=t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
     const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#0B1114":"#f6f1e6");
   }
   apply();
   document.getElementById("themeBtn").addEventListener("click",()=>{
-    t=ORDER[(ORDER.indexOf(t)+1)%3];try{localStorage.setItem("theme",t)}catch(e){}
-    apply();const s=document.getElementById("status");if(s){s.textContent="Theme: "+NAMES[t];setTimeout(()=>{if(s.textContent==="Theme: "+NAMES[t])s.textContent=""},1800)}
+    const cur=t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);t=cur?"light":"dark";try{localStorage.setItem("theme",t)}catch(e){}
+    apply();const s=document.getElementById("status");if(s){s.textContent=t==="dark"?"Dark mode":"Light mode";setTimeout(()=>{s.textContent=""},1500)}
   });
   if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",apply)}catch(e){}
 })();

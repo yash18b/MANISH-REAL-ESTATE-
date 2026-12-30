@@ -400,10 +400,40 @@ form{display:grid;gap:14px}
 #rcf .fgrp{grid-column:1/-1}
 .f6box>summary::after{content:"+"!important}.f6box[open]>summary::after{content:"\2212"!important}
 #rcf .fgrp .stats{grid-column:auto}
+
+/* floating compact nav */
+.nav{display:flex!important;left:14px!important;right:14px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;border:1px solid rgba(201,169,106,.35)!important;border-radius:30px!important;padding:5px!important;gap:4px;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.2)}
+.nav button{flex:1 1 0!important;flex-direction:row!important;min-height:48px!important;border-radius:24px!important;gap:7px!important;font-size:.92rem!important;transition:flex-grow .3s ease,background .25s;overflow:hidden;white-space:nowrap}
+.nav button span{display:none}
+.nav button[aria-pressed=true]{flex:2.3 1 0!important;background:var(--soft)!important}
+.nav button[aria-pressed=true] span{display:inline}
+.wrap{padding-bottom:104px}
+.fab{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+.remhead{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;font:inherit;color:var(--ink);background:linear-gradient(145deg,rgba(224,169,59,.16),rgba(224,169,59,.05));border:1px solid rgba(224,169,59,.4);border-radius:18px;padding:14px 16px;min-height:62px;cursor:pointer;margin:6px 0}
+.remhead b{display:block;font-size:1.05rem}.remhead small{display:block;color:var(--mute);font-size:.92rem}.remhead i{font-style:normal;font-size:1.8rem;color:var(--warn)}
+.remrow{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:16px;margin:0 0 8px;background:var(--card)}
+.remwho small{display:block;color:var(--mute);font-size:.9rem}.remamt{font-weight:800;color:var(--bad);font-size:1.15rem}.remrow .acts,.remrow .hint{grid-column:1/-1}.remrow .acts{display:flex;flex-wrap:wrap;gap:8px}.remrow .acts .wa{flex:1 1 150px}
+
+/* premium header */
+.appbar{padding:16px 16px 14px!important;row-gap:8px;align-items:center}
+.appbar::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(201,169,106,.75),transparent)}
+.hbrand{display:flex;align-items:center;gap:10px;flex:1 1 140px;min-width:0}
+.mono{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#F0DDAE,#C9A96A 60%,#a98543);color:#1a1405;font:800 1.4rem var(--serif);box-shadow:0 6px 18px rgba(201,169,106,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+#back:not([hidden])~.hbrand .mono{display:none}
+.htxt{min-width:0}
+.htxt small{display:block;font-size:.68rem;letter-spacing:.22em;color:var(--g1);font-weight:700;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+:root[data-theme="light"] .htxt small{color:#8a6a14}
+.appbar h1{font-size:1.5rem!important;line-height:1.12;font-weight:800!important;letter-spacing:-.01em;flex:none!important;overflow:hidden;text-overflow:ellipsis}
+.appbar .tag{display:inline-flex!important;align-items:center;gap:8px;flex:0 0 auto!important;max-width:100%!important;padding:6px 14px!important;border:1px solid rgba(201,169,106,.4)!important;border-radius:999px;background:rgba(201,169,106,.10)!important;color:var(--g1)!important;font-weight:650!important;font-size:.92rem;opacity:1!important}
+.appbar .tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g1);box-shadow:0 0 8px var(--g1)}
+:root[data-theme="light"] .appbar .tag{color:#6a500e!important}
+.appbar .tag:empty,.appbar .tag[hidden]{display:none!important}
+.appbar .tag{order:3}
+.appbar h1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;font-size:1.2rem!important}
 </style>
 </head>
 <body>
-<header class="appbar"><button class="bk" id="back" aria-label="Back" hidden>&#8592;</button><h1 id="ttl">Property tracker</h1><span class="tag" id="total"></span><button class="ib" id="themeBtn" type="button" aria-label="Change light or dark mode"></button></header>
+<header class="appbar"><button class="bk" id="back" aria-label="Back" hidden>&#8592;</button><div class="hbrand"><span class="mono" id="mono" aria-hidden="true">M</span><div class="htxt"><small id="kick"></small><h1 id="ttl">Property tracker</h1></div></div><button class="ib" id="themeBtn" type="button" aria-label="Change light or dark mode"></button><span class="tag" id="total"></span></header>
 <main class="wrap">
   <div class="status" id="status" role="status">Signing in...</div>
   <div id="dashView" hidden></div>
@@ -412,7 +442,7 @@ form{display:grid;gap:14px}
     <div class="sec">
     <div id="editor"></div>
     <div id="home" class="sec">
-      <div id="hhero" class="hero2"></div><div id="hatt" class="hatt"></div>
+      <div id="hhero" class="hero2"></div><div id="hatt" class="hatt"></div><div id="hrem"></div>
       <input id="q" type="search" placeholder="Search property, tenant or owner" aria-label="Search properties">
       <div class="pf" id="pf"></div>
       <div class="plist" id="plist"></div>
@@ -656,7 +686,7 @@ form{display:grid;gap:14px}
 </div>
 <div id="rcpt" hidden></div>
 <div id="toast" class="toast" role="status" hidden></div><div id="qsheet" hidden></div><div id="cardprint" aria-hidden="true"></div>
-<nav class="nav" aria-label="Main"><button id="nD"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Dashboard</span></button><button id="nP"><svg viewBox="0 0 24 24"><path d="M4 12V8a2 2 0 012-2h12a2 2 0 012 2v4M2 12h20v5H2zM5 17v2M19 17v2"/></svg><span>Furniture</span></button><button id="nA" hidden>Accounts</button><button id="nB"><svg viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 011-1h8a1 1 0 011 1v16M14 9h5a1 1 0 011 1v11M2 21h20M8 8h2M8 12h2M8 16h2"/></svg><span>Real estate</span></button></nav>
+<nav class="nav" aria-label="Main"><button id="nD"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Dashboard</span></button><button id="nP"><svg viewBox="0 0 24 24"><path d="M4 12V8a2 2 0 012-2h12a2 2 0 012 2v4M2 12h20v5H2zM5 17v2M19 17v2"/></svg><span>Furniture</span></button><button id="nA" hidden>Accounts</button><button id="nB"><svg viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 011-1h8a1 1 0 011 1v16M14 9h5a1 1 0 011 1v11M2 21h20M8 8h2M8 12h2M8 16h2"/></svg><span>Properties</span></button></nav>
 <script>
 /* QRCode for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT license (http://www.opensource.org/licenses/mit-license.php). QR Code is a registered trademark of DENSO WAVE INCORPORATED. */
 const QRLIB=(function(){const defs={},cache={};
@@ -2009,12 +2039,13 @@ function copyNum(p){
 function render(){
   renderRcpt();
   const out=units.reduce((n,x)=>n+Math.max(0,info(x).bal),0);
-  $("total").textContent=units.length+(units.length===1?" property":" properties")+" \u00b7 "+money(out)+" due";
+  $("total").textContent=units.length+(units.length===1?" rental":" rentals")+" \u00b7 "+money(out)+" due";
   $("nP").setAttribute("aria-pressed",mode==="prop"||mode==="acc");$("nD").setAttribute("aria-pressed",mode==="dash");$("nA").setAttribute("aria-pressed",mode==="acc");$("nB").setAttribute("aria-pressed",mode==="biz");
   $("propView").hidden=mode!=="prop";$("accView").hidden=mode!=="acc";$("bizView").hidden=mode!=="biz";$("dashView").hidden=mode!=="dash";
   const u=mode==="prop"?cur():null;
   $("back").hidden=!(mode==="prop"&&(u||edit));
-  $("ttl").textContent=mode==="dash"?"Dashboard":mode==="acc"?"Furniture rental accounts":mode==="biz"?"Real estate":edit?(edit==="add"?"New property":"Edit property"):u?u.name:"Furniture rental";
+  $("ttl").textContent=mode==="dash"?"Dashboard":mode==="acc"?"Furniture Accounts":mode==="biz"?"Property Deals":edit?(edit==="add"?"New rental":"Edit rental"):u?u.name:"Furniture Rentals";
+  {const bn=(PRO().name||"Manish Real Estate").trim()||"M";$("kick").textContent=(mode==="prop"&&(u||edit))?"Furniture Rentals":bn.toUpperCase();$("mono").textContent=bn[0].toUpperCase()}
   $("total").hidden=mode==="prop"&&(!!u||!!edit);
   $("fab").hidden=!(mode==="prop"&&!u&&!edit);
   const rs=(mode==="prop"&&!u&&!edit)||mode==="acc";
@@ -2055,7 +2086,7 @@ function rentState(u){
   if(i.bal<0)return {cls:"s-good",amt:"Advance",lbl:money(-i.bal),i};
   return {cls:"s-good",amt:"Paid",lbl:"all clear",i};
 }
-const dueMsg=(u,bal)=>"Hello"+(u.tenantName?" "+u.tenantName:"")+", rent of "+money(bal)+" for "+u.name+" is pending. Please pay at the earliest.";
+const dueMsg=(u,bal)=>{const P=PRO();return "Hello"+(u.tenantName?" "+u.tenantName:"")+", rent of "+money(bal)+" for "+u.name+" is pending. Please pay at the earliest."+(P.upi?" You can pay by UPI to "+P.upi+".":"")+" Thank you."};
 const isoD=d=>d.toISOString().slice(0,10);
 const addDays=(s,n)=>{const d=new Date(s+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return isoD(d)};
 const addMonths=(s,m)=>{const d=new Date(s+"T00:00:00Z"),day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+m);const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(day,last));return isoD(d)};
@@ -2289,15 +2320,15 @@ function renderDash(){
       h("div",{class:"lx-top"},h("div",{},lab(greet),h("div",{class:"lx-brand"},(P.name||"Your business").toUpperCase())),h("span",{class:"lx-chip"},"FY "+FYLBL(today()))),
       lab("Income this year"),
       h("div",{class:"lx-big"},num("inc",totalIn,money)),
-      h("div",{class:"lx-split"},col("Furniture rental","rentFY",rentFY),col("Real estate","brokFY",brokFY),col(surplus>=0?"Surplus":"Deficit","sur",Math.abs(surplus)))),
+      h("div",{class:"lx-split"},col("Furniture","rentFY",rentFY),col("Deals","brokFY",brokFY),col(surplus>=0?"Surplus":"Deficit","sur",Math.abs(surplus)))),
     h("div",{class:"lx-grid"},
-      kpi("Rent outstanding","out",out,nd?nd+" propert"+(nd===1?"y":"ies")+" with dues":"All rent up to date",out>0?"bad":"good"),
+      kpi("Rent outstanding","out",out,nd?nd+(nd===1?" rental":" rentals")+" with dues":"All rent up to date",out>0?"bad":"good"),
       kpi("Rent this month","rm",rentBy(nm),"received",""),
       kpi("Brokerage pending","pend",pend,"from clients",pend>0?"warn":"good"),
       kpi("Agreements ending","ag",soon,"within 30 days",soon?"warn":"good",v=>String(Math.round(v)))),
     lx("",lab("Priority"),
       ...(att.length?att.map(a=>h("button",{class:"lx-row "+a.k,type:"button",onclick:a.go},h("i",{}),h("span",{},h("b",{},a.t),h("small",{},a.s)))):[h("div",{class:"lx-sub",style:"padding:6px 0"},"\u2713 Nothing needs your attention right now.")])),
-    lx("",h("div",{class:"lx-head"},lab("Income \u00b7 last 6 months"),h("span",{class:"lx-leg"},h("i",{class:"a"}),"Rental",h("i",{class:"b"}),"Real estate")),
+    lx("",h("div",{class:"lx-head"},lab("Income \u00b7 last 6 months"),h("span",{class:"lx-leg"},h("i",{class:"a"}),"Rental",h("i",{class:"b"}),"Deals")),
       (()=>{const d=h("div",{class:"lx-chart"});d.innerHTML=barsSvg(months,ra,rb);return d})()),
     h("div",{class:"lx-grid"},
       lx("lx-ring",lab("Rent collected"),(()=>{const d=h("div",{});d.innerHTML=ringSvg(pct,"Rent collected");return d})(),h("div",{class:"lx-sub"},"of rent due so far")),
@@ -2310,7 +2341,7 @@ function renderDash(){
       lx("lx-act "+c6,lab("RERA Form 6"),h("div",{class:"lx-mid sm"},p6.label),h("div",{class:"lx-sub"},s6==="filed"?"Filed":s6==="na"?"Not needed":n6<0?"Overdue \u00b7 was due "+fmtD(p6.due):"Due "+fmtD(p6.due)+" \u00b7 "+n6+" days"),h("button",{class:"lx-btn",type:"button",onclick:()=>{f6id=p6.id;go("biz","f6")()}},"Open Form 6")),
       lx("lx-act "+(bdue?"warn":"good"),lab("Backup"),h("div",{class:"lx-mid sm"},lb?bd+" day"+(bd===1?"":"s")+" ago":"Not yet"),h("div",{class:"lx-sub"},lb?"Last on "+fmtD(lb):"Save a copy of your data"),h("button",{class:"lx-btn",type:"button",onclick:()=>doBackup(false)},"Back up now"),h("button",{class:"lx-btn ghost",type:"button",onclick:()=>exportXlsx("all")},"Excel (all data)"),navigator.canShare?h("button",{class:"lx-link",type:"button",onclick:()=>doBackup(true)},"Share the file"):null)),
     lx("",lab("Quick actions"),h("div",{class:"lx-qa"},
-      h("button",{class:"lx-btn ghost",type:"button",onclick:go("prop")},"Record rent"),
+      h("button",{class:"lx-btn ghost",type:"button",onclick:go("prop")},"Record rent"),h("button",{class:"lx-btn ghost",type:"button",onclick:go("prop","",()=>{REMOPEN=true;renderRem("");try{$("hrem").scrollIntoView({behavior:"smooth"})}catch(e){}})},"Rent reminders"),
       h("button",{class:"lx-btn ghost",type:"button",onclick:go("biz","rec",()=>{$("rcd").open=true;try{$("rcd").scrollIntoView({behavior:"smooth"})}catch(e){}})},"New receipt"),
       h("button",{class:"lx-btn ghost",type:"button",onclick:go("biz","agr",()=>{$("agd").open=true})},"Add agreement"),
       h("button",{class:"lx-btn ghost",type:"button",onclick:go("acc")},"Accounts"))));
@@ -2383,14 +2414,30 @@ function openItemRent(it){
   setTimeout(()=>amt.focus(),50);
 }
 let PF="all";
+let REMOPEN=false;
+function renderRem(q){
+  const box=$("hrem"),due=units.filter(u=>info(u).bal>0.009).sort((a,b)=>info(b).bal-info(a).bal);
+  box.hidden=!!q||!due.length;if(box.hidden){box.replaceChildren();return}
+  const last=u=>META("remind").filter(m=>m.unitId===u.id).map(m=>m.at||"").sort().pop()||"";
+  const head=h("button",{class:"remhead",type:"button","aria-expanded":String(REMOPEN),onclick:()=>{REMOPEN=!REMOPEN;renderRem("")}},
+    h("span",{},h("b",{},"Rent reminders"),h("small",{},due.length+(due.length===1?" tenant has":" tenants have")+" rent due")),h("i",{},REMOPEN?"\u2212":"+"));
+  const rows=REMOPEN?due.map(u=>{const i=info(u),p=normPhone(u.tenantPhone),lr=last(u);
+    return h("div",{class:"remrow"},
+      h("div",{class:"remwho"},h("b",{},u.tenantName||u.name),h("small",{},u.tenantName?u.name:""),h("small",{},lr?"Last reminded "+fmtD(lr):"Not reminded yet")),
+      h("div",{class:"remamt"},money(i.bal)),
+      p?h("div",{class:"acts"},
+        h("a",{class:"btn wa",href:"https://wa.me/"+p.slice(1)+"?text="+encodeURIComponent(dueMsg(u,i.bal)),target:"_blank",rel:"noopener",onclick:()=>{if(db)run(()=>db.collection("meta").add({kind:"remind",unitId:u.id,at:today(),created:Date.now()}))}},ico("wa"),"Remind on WhatsApp"),
+        h("a",{class:"btn soft",href:"tel:"+p},ico("call"),"Call")):h("div",{class:"hint"},"Add the tenant's phone number to send a reminder."))}):[];
+  box.replaceChildren(head,...rows);
+}
 function renderHome(){
   const q=($("q").value||"").trim().toLowerCase();
   const cnt=id=>D.items.filter(i=>i.unitId===id).length;
   const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
   const out=r2(units.reduce((n,x)=>n+Math.max(0,info(x).bal),0)),nd=units.filter(x=>info(x).bal>0).length;
-  $("hhero").hidden=!!q;$("hatt").hidden=!!q||!units.length;
+  $("hhero").hidden=!!q;$("hatt").hidden=!!q||!units.length;renderRem(q);
   $("hhero").replaceChildren(...[h("small",{},greet),out>0?h("small",{},"Rent outstanding"):null,h("b",{},out>0?money(out):units.length?"All rent is up to date":"Welcome"),
-    h("small",{},out>0?nd+" propert"+(nd===1?"y":"ies")+" with dues":units.length?"Nothing is pending right now":"Tap + to add your first property")].filter(Boolean));
+    h("small",{},out>0?nd+(nd===1?" rental":" rentals")+" with dues":units.length?"Nothing is pending right now":"Tap + to add your first property")].filter(Boolean));
   const att=attention();
   $("hatt").replaceChildren(...(att.length?[h("div",{class:"lbl2"},"NEEDS ATTENTION"),h("div",{class:"att"},...att.map(a=>h("button",{class:"ai "+a.k,type:"button",onclick:a.go},h("b",{},h("i",{}),a.t),h("span",{class:"sub"},a.s))))]:[h("div",{class:"allok"},"\u2713 All caught up. Nothing needs attention.")]));
   const PFL=[["all","All"],["over","Overdue"],["soon","Due soon"],["paid","Paid"]];
@@ -2423,7 +2470,7 @@ function renderHead(u){
   $("phead").replaceChildren(
     h("div",{},h("h2",{},u.name),h("div",{class:"sub"},u.address||"No address added")),
     h("span",{class:"badge "+(i.bal>0?"bad":"good")},i.bal>0?"Outstanding "+money(i.bal):i.bal<0?"Advance "+money(-i.bal):"Rent up to date"));
-  const msg=i.bal>0?"Hello"+(u.tenantName?" "+u.tenantName:"")+", rent of "+money(i.bal)+" for "+u.name+" is pending. Please pay at the earliest.":"";
+  const msg=i.bal>0?dueMsg(u,i.bal):"";
   $("people").replaceChildren(person("Tenant",u.tenantName,u.tenantPhone,msg),person("Owner",u.ownerName,u.ownerPhone,""));
 }
 function person(role,name,phone,msg){
@@ -3439,7 +3486,7 @@ $("rcf").addEventListener("submit",async e=>{
   if(got>c.left+0.009){status("Amount received is more than the brokerage total ("+money(c.left)+" left).",true);return}
   const date=x.date.value||today(),fy=FYLBL(date);
   const seq=Math.max(0,...RC().filter(y=>y.fy===fy).map(y=>y.seq||0))+1;
-  const rec={fy,seq,no:(PRO().rcPrefix||"BR")+"/"+String(seq).padStart(2,"0")+"/"+(2000+Number(String(fy).slice(0,2))),date,client:x.client.value.trim(),phone:normPhone(x.phone.value),prop:x.prop.value.trim(),kind:x.kind.value,dealValue:Number(x.dealValue.value)||0,pct:Number(x.pct.value)||0,brokerage:c.b,gstRate:c.rate,total:c.total,received:got,mode:x.mode.value,ref:x.ref.value.trim(),desc:x.desc.value.trim(),owner:x.owner.value.trim(),ownerPhone:normPhone(x.ownerPhone.value),sub:x.sub.value.trim(),qr:x.qr.value,rProj:x.rProj.value.trim(),rProjNo:x.rProjNo.value.trim(),rType:x.rType.value,rUse:x.rUse.value,rUnit:x.rUnit.value.trim(),rDate:x.rDate.value,note:x.note.value.trim(),dealId:follow?follow.dealId:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
+  const rec={fy,seq,no:(PRO().rcPrefix||"BR")+"/"+fy+"/"+String(seq).padStart(3,"0"),date,client:x.client.value.trim(),phone:normPhone(x.phone.value),prop:x.prop.value.trim(),kind:x.kind.value,dealValue:Number(x.dealValue.value)||0,pct:Number(x.pct.value)||0,brokerage:c.b,gstRate:c.rate,total:c.total,received:got,mode:x.mode.value,ref:x.ref.value.trim(),desc:x.desc.value.trim(),owner:x.owner.value.trim(),ownerPhone:normPhone(x.ownerPhone.value),sub:x.sub.value.trim(),qr:x.qr.value,rProj:x.rProj.value.trim(),rProjNo:x.rProjNo.value.trim(),rType:x.rType.value,rUse:x.rUse.value,rUnit:x.rUnit.value.trim(),rDate:x.rDate.value,note:x.note.value.trim(),dealId:follow?follow.dealId:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
   let id=null;
   const ok=await run(async()=>{const r=await db.collection("receipts").add(rec);id=r.id});
   if(ok&&id){

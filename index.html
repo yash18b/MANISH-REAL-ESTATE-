@@ -382,6 +382,24 @@ form{display:grid;gap:14px}
 .opt input{width:24px;height:24px;flex:none;accent-color:#C9A96A;margin:0}
 .opt b{display:block;font-size:1.05rem}.opt small{display:block;color:var(--mute);font-size:.92rem;margin-top:2px}
 .opt:has(input:checked){border-color:var(--g1);background:var(--soft)}
+
+.nav button{min-height:54px!important;font-size:.8rem!important;gap:0!important;padding:4px 0!important}
+.nav button svg{width:20px!important;height:20px!important}
+.choice{grid-template-columns:1fr 1fr!important}
+.opt{position:relative;justify-content:center;text-align:center;min-height:54px;padding:8px}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt b{font-size:1rem}
+.opt:has(input:focus-visible){outline:3px solid #C9A96A;outline-offset:2px}
+.xbar{display:flex;margin:0 0 12px}.xbar .btn{width:100%}
+@keyframes swIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes swInR{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.swL{animation:swIn .22s ease-out}.swR{animation:swInR .22s ease-out}
+@media (prefers-reduced-motion:reduce){.swL,.swR{animation:none}}
+.f6box{grid-column:1/-1;border:1px dashed var(--line);border-radius:14px;padding:4px 14px 12px;margin-top:4px}
+.f6box>summary{cursor:pointer;font-weight:650;min-height:48px;display:flex;align-items:center;color:var(--mute)}
+#rcf .fgrp{grid-column:1/-1}
+.f6box>summary::after{content:"+"!important}.f6box[open]>summary::after{content:"\2212"!important}
+#rcf .fgrp .stats{grid-column:auto}
 </style>
 </head>
 <body>
@@ -466,6 +484,7 @@ form{display:grid;gap:14px}
       <label>Property<select id="rp"></select></label>
       <label>Period<select id="rper"><option value="fy">This financial year</option><option value="month">This month</option><option value="last">Last month</option><option value="lfy">Last financial year</option><option value="all">All time</option></select></label>
     </div>
+    <div class="xbar"><button class="btn soft" id="xlsFurn" type="button">Export to Excel</button></div>
     <div class="panel" id="ie"></div>
     <div class="panel" id="bs"></div>
     <details class="panel add"><summary>Add an entry to the books</summary>
@@ -506,12 +525,40 @@ form{display:grid;gap:14px}
       <details class="panel add" id="rcd"><summary>New brokerage receipt</summary>
         <div class="hint" id="rfollow" hidden style="padding:0 16px 12px"></div>
         <form id="rcf">
-          <label>Client name<input name="client" list="clients" required autocomplete="off"></label>
-          <label>Client phone<input name="phone" type="tel" placeholder="+91 98765 43210"></label>
-          <label>Property address / deal details<input name="prop" required placeholder="Flat No. A 101, Manuel Rodrigues Apartment, Vakola"></label>
-          <label>Property owner name (optional)<input name="owner" autocomplete="off"></label>
-          <label>Subject line (optional)<input name="sub" placeholder="Flat given on Leave &amp; Licence basis"></label>
-          <details style="grid-column:1/-1;margin:2px 0"><summary class="sub" style="cursor:pointer;font-weight:650">RERA Form 6 details (optional, fills Form 6 for you)</summary>
+          <div class="fgrp"><div class="fgt">Client</div>
+            <label>Client name<input name="client" list="clients" required autocomplete="off"></label>
+            <label>Client phone<input name="phone" type="tel" placeholder="+91 98765 43210"></label></div>
+          <div class="fgrp"><div class="fgt">Property</div>
+            <label>Deal type<select name="kind"><option>Sale</option><option>Purchase</option><option>Rent</option><option>Leave &amp; Licence</option><option>Lease</option><option>Other</option></select></label>
+            <label>Property address / deal details<input name="prop" required placeholder="Flat No. A 101, Manuel Rodrigues Apartment, Vakola"></label>
+            <label>Subject line (optional)<input name="sub" placeholder="Flat given on Leave &amp; Licence basis"></label>
+            <label>Owner name (optional)<input name="owner" autocomplete="off"></label>
+            <label>Owner phone (optional)<input name="ownerPhone" type="tel" placeholder="+91 98765 43210"></label></div>
+          <div class="fgrp"><div class="fgt">Brokerage</div>
+            <label>Deal value (&#8377;, optional)<input name="dealValue" id="rv" type="number" min="0" step="any" inputmode="decimal"></label>
+            <label>Brokerage % (optional)<input name="pct" id="rpct" type="number" min="0" step="any" inputmode="decimal"></label>
+            <label>Brokerage amount (&#8377;)<input name="brokerage" id="rb" type="number" min="1" step="any" required inputmode="decimal"></label>
+            <label>GST<select name="gst" id="rg"><option value="0">No GST</option><option value="18">GST 18%</option></select></label>
+            <p class="hint" id="rsumm"></p></div>
+          <div class="fgrp"><div class="fgt">Payment received</div>
+            <label>Amount received now (&#8377;)<input name="received" id="rr" type="number" min="1" step="any" required inputmode="decimal"></label>
+            <div class="stats" id="rchips"></div>
+            <label>Received via<select name="mode"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Cheque</option></select></label>
+            <label>Payment reference (UPI ref, cheque no., optional)<input name="ref" autocomplete="off"></label>
+            <label>Date received<input name="date" type="date" required></label></div>
+          <div class="fgrp"><div class="fgt">Renewal reminder (optional)</div>
+            <label>Remind me to renew the agreement?<select name="agr" id="ragr"><option value="">No reminder</option><option value="new">Yes, remind me before it ends</option></select></label>
+            <p class="hint">Only for Rent or Leave &amp; Licence deals. The app reminds you 30 days before the agreement ends, so you can tell the owner. Choose No reminder for a sale.</p>
+            <div id="ragf" hidden style="display:contents">
+              <label>Agreement start date<input name="agStart" type="date"></label>
+              <label>Agreement length (months)<input name="agMonths" type="number" min="1" step="1" placeholder="11"></label>
+            </div></div>
+          <div class="fgrp"><div class="fgt">On the receipt</div>
+            <label>Description line<input name="desc" placeholder="Brokerage charges for 11 months"></label>
+            <label>Note (optional)<input name="note" placeholder="Optional"></label>
+            <label>UPI QR on this receipt<select name="qr"><option value="">Use my default</option><option value="1">Show</option><option value="0">Hide</option></select></label></div>
+          <details class="f6box"><summary>RERA Form 6 details (optional)</summary>
+            <p class="hint">Not printed on the receipt. These only fill your half-yearly Form 6 report. You can also add them later from Reports.</p>
             <div style="display:grid;gap:10px;margin-top:10px">
               <label>Project name (write "Resale" if not a registered project)<input name="rProj" autocomplete="off"></label>
               <label>MahaRERA project no.<input name="rProjNo" autocomplete="off"></label>
@@ -520,26 +567,6 @@ form{display:grid;gap:14px}
               <label>Flat / unit number<input name="rUnit" autocomplete="off"></label>
               <label>Transaction date (if different from receipt date)<input name="rDate" type="date"></label>
             </div></details>
-          <label>Rental agreement<select name="agr" id="ragr"><option value="">No agreement for this deal</option><option value="new">Save a new agreement with this receipt</option></select></label>
-          <div id="ragf" hidden style="display:contents">
-            <label>Owner phone (to remind the owner)<input name="agOwnerPhone" type="tel" placeholder="+91 98765 43210"></label>
-            <label>Agreement start date<input name="agStart" type="date"></label>
-            <label>Agreement length (months)<input name="agMonths" type="number" min="1" step="1" placeholder="11"></label>
-          </div>
-          <label>UPI QR on this receipt<select name="qr"><option value="">Use my default</option><option value="1">Show</option><option value="0">Hide</option></select></label>
-          <label>Deal type<select name="kind"><option>Sale</option><option>Purchase</option><option>Rent</option><option>Leave &amp; Licence</option><option>Lease</option><option>Other</option></select></label>
-          <label>Deal value (&#8377;, optional)<input name="dealValue" id="rv" type="number" min="0" step="any" inputmode="decimal"></label>
-          <label>Brokerage % (optional)<input name="pct" id="rpct" type="number" min="0" step="any" inputmode="decimal"></label>
-          <label>Brokerage amount (&#8377;)<input name="brokerage" id="rb" type="number" min="1" step="any" required inputmode="decimal"></label>
-          <label>GST<select name="gst" id="rg"><option value="0">No GST</option><option value="18">GST 18%</option></select></label>
-          <p class="hint" id="rsumm"></p>
-          <label>Amount received now (&#8377;)<input name="received" id="rr" type="number" min="1" step="any" required inputmode="decimal"></label>
-          <div class="stats" id="rchips" style="grid-column:1/-1"></div>
-          <label>Received via<select name="mode"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Cheque</option></select></label>
-          <label>Payment reference (UPI ref, cheque no., optional)<input name="ref" autocomplete="off"></label>
-          <label>Date received<input name="date" type="date" required></label>
-          <label>Description line (Letter receipt)<input name="desc" placeholder="Brokerage charges for 11 months"></label>
-          <label>Note<input name="note" placeholder="Optional"></label>
           <button class="btn" type="submit">Save and show receipt</button>
         </form><datalist id="clients"></datalist>
       </details>
@@ -1982,7 +2009,7 @@ function copyNum(p){
 function render(){
   renderRcpt();
   const out=units.reduce((n,x)=>n+Math.max(0,info(x).bal),0);
-  $("total").textContent=units.length+" properties \u00b7 outstanding "+money(out);
+  $("total").textContent=units.length+(units.length===1?" property":" properties")+" \u00b7 "+money(out)+" due";
   $("nP").setAttribute("aria-pressed",mode==="prop"||mode==="acc");$("nD").setAttribute("aria-pressed",mode==="dash");$("nA").setAttribute("aria-pressed",mode==="acc");$("nB").setAttribute("aria-pressed",mode==="biz");
   $("propView").hidden=mode!=="prop";$("accView").hidden=mode!=="acc";$("bizView").hidden=mode!=="biz";$("dashView").hidden=mode!=="dash";
   const u=mode==="prop"?cur():null;
@@ -2182,7 +2209,7 @@ function renderF6(){
     ...(A.length?A.map(x=>h("div",{class:"ln"},h("span",{},x.name+" \u00b7 "+x.regNo),h("span",{class:"ctl"},del("meta",x,x.name)))):[h("div",{class:"empty"},"None added. The form will say NIL. Add one below if a promoter has appointed you.")]));
   const turn=f6Turnover(p);
   const files=h("div",{class:"panel"},h("h2",{class:"ftitle"},"Use it"),
-    h("div",{class:"sub",style:"margin:-6px 0 8px"},"Turnover in this financial year: "+money(turn)+(turn>=2000000?". Table C (Principal Officer and Designated Director) applies.":". Table C applies only from Rs. 20 lakhs.")),
+    h("div",{class:"sub",style:"margin:-6px 0 8px"},"Turnover this financial year: "+money(turn)+(turn>=2000000?". Table C (Principal Officer and Designated Director) applies.":". Table C applies only from Rs. 20 lakhs.")),
     h("div",{class:"cacts"},
       h("button",{class:"btn",type:"button",onclick:()=>{try{saveBlob("Form 6 "+p.label.replace(/[^\w ]+/g,"-")+".docx",buildDocx({body:f6Body(p,rows)},"f6"))}catch(e){status("Could not make the Word file.",true)}}},"Download Form 6 (Word)"),
       h("button",{class:"btn soft",type:"button",onclick:()=>saveBlob("Form 6 Table B "+p.id+".csv",new Blob([f6Csv(p,rows)],{type:"text/csv"}))},"Download Table B (CSV)")),
@@ -2260,7 +2287,7 @@ function renderDash(){
   box.replaceChildren(
     lx("lx-hero",
       h("div",{class:"lx-top"},h("div",{},lab(greet),h("div",{class:"lx-brand"},(P.name||"Your business").toUpperCase())),h("span",{class:"lx-chip"},"FY "+FYLBL(today()))),
-      lab("Income this financial year"),
+      lab("Income this year"),
       h("div",{class:"lx-big"},num("inc",totalIn,money)),
       h("div",{class:"lx-split"},col("Furniture rental","rentFY",rentFY),col("Real estate","brokFY",brokFY),col(surplus>=0?"Surplus":"Deficit","sur",Math.abs(surplus)))),
     h("div",{class:"lx-grid"},
@@ -2281,7 +2308,7 @@ function renderDash(){
         return h("div",{class:"lx-ag "+g.cls},h("div",{class:"lx-agt"},h("b",{},a.prop||"Agreement"),h("small",{},g.txt)),h("div",{class:"lx-bar"},h("i",{style:"width:"+done+"%"})))}):[h("div",{class:"lx-sub",style:"padding:6px 0"},"No agreements added yet.")])),
     h("div",{class:"lx-grid"},
       lx("lx-act "+c6,lab("RERA Form 6"),h("div",{class:"lx-mid sm"},p6.label),h("div",{class:"lx-sub"},s6==="filed"?"Filed":s6==="na"?"Not needed":n6<0?"Overdue \u00b7 was due "+fmtD(p6.due):"Due "+fmtD(p6.due)+" \u00b7 "+n6+" days"),h("button",{class:"lx-btn",type:"button",onclick:()=>{f6id=p6.id;go("biz","f6")()}},"Open Form 6")),
-      lx("lx-act "+(bdue?"warn":"good"),lab("Backup"),h("div",{class:"lx-mid sm"},lb?bd+" day"+(bd===1?"":"s")+" ago":"Not yet"),h("div",{class:"lx-sub"},lb?"Last on "+fmtD(lb):"Save a copy of your data"),h("button",{class:"lx-btn",type:"button",onclick:()=>doBackup(false)},"Back up now"),navigator.canShare?h("button",{class:"lx-link",type:"button",onclick:()=>doBackup(true)},"Share the file"):null)),
+      lx("lx-act "+(bdue?"warn":"good"),lab("Backup"),h("div",{class:"lx-mid sm"},lb?bd+" day"+(bd===1?"":"s")+" ago":"Not yet"),h("div",{class:"lx-sub"},lb?"Last on "+fmtD(lb):"Save a copy of your data"),h("button",{class:"lx-btn",type:"button",onclick:()=>doBackup(false)},"Back up now"),h("button",{class:"lx-btn ghost",type:"button",onclick:()=>exportXlsx("all")},"Excel (all data)"),navigator.canShare?h("button",{class:"lx-link",type:"button",onclick:()=>doBackup(true)},"Share the file"):null)),
     lx("",lab("Quick actions"),h("div",{class:"lx-qa"},
       h("button",{class:"lx-btn ghost",type:"button",onclick:go("prop")},"Record rent"),
       h("button",{class:"lx-btn ghost",type:"button",onclick:go("biz","rec",()=>{$("rcd").open=true;try{$("rcd").scrollIntoView({behavior:"smooth"})}catch(e){}})},"New receipt"),
@@ -2427,14 +2454,14 @@ function renderEditor(u){
   }},
     fld("name","Building / property name","Sunrise Apartments, Flat 4B"),
     fld("address","Address","Street, area, city"),
-    h("div",{class:"fgrp"},h("div",{class:"fgt"},"Tenant \u2013 the person who pays you rent"),fld("tenantName","Tenant name"),fld("tenantPhone","Tenant phone","+91 98765 43210","tel")),
-    h("div",{class:"fgrp"},h("div",{class:"fgt"},"How is rent charged here?"),
+    h("div",{class:"fgrp"},h("div",{class:"fgt"},"Tenant (pays the rent)"),fld("tenantName","Tenant name"),fld("tenantPhone","Tenant phone","+91 98765 43210","tel")),
+    h("div",{class:"fgrp"},h("div",{class:"fgt"},"How is rent charged?"),
       h("div",{class:"choice"},
-        ...[["package","One price for everything","Example: \u20b918,000 a month for all items"],["item","Price for each item","Set rent on every item separately"]].map(([val,t,d])=>
-          h("label",{class:"opt"},h("input",{type:"radio",name:"rentMode",value:val,onchange:()=>{const it=f.elements.rentMode.value==="item";f.querySelectorAll(".pk").forEach(x=>x.hidden=it)}}),h("span",{},h("b",{},t),h("small",{},d)))))),
+        ...[["package","Fixed rent"],["item","Rent per item"]].map(([val,t])=>
+          h("label",{class:"opt"},h("input",{type:"radio",name:"rentMode",value:val,onchange:()=>{const it=f.elements.rentMode.value==="item";f.querySelectorAll(".pk").forEach(x=>x.hidden=it)}}),h("b",{},t))))),
     Object.assign(fld("rent","Monthly rent (\u20b9)","","number"),{className:"pk"}),
     Object.assign(fld("startDate","Rent starts from (pick the date)","","date"),{className:"pk"}),
-    h("div",{class:"fgrp"},h("div",{class:"fgt"},"Property owner \u2013 only for your information"),fld("ownerName","Owner name (optional)"),fld("ownerPhone","Owner phone (optional)","+91 98765 43210","tel")),
+    h("div",{class:"fgrp"},h("div",{class:"fgt"},"Owner (optional)"),fld("ownerName","Owner name"),fld("ownerPhone","Owner phone","+91 98765 43210","tel")),
     h("p",{class:"hint"},"Phone numbers without a country code are saved as +91 (India). For a new tenant, set 'Rent starts from' to the date they took the items."),
     h("button",{class:"btn",type:"submit"},edit==="add"?"Add property":"Save changes"),
     h("button",{class:"btn ghost",type:"button",onclick:()=>{edit=null;render()}},"Cancel"));
@@ -2505,7 +2532,7 @@ function updHint(){
   const u=cur(),el=$("ahint");if(!u)return;
   const i=info(u),amt=Number($("amt").value)||0;
   if(!amt){el.textContent=i.set?"Type any amount. The app shows how it settles the dues.":"";return}
-  if(!i.set){el.textContent=i.mode==="item"?"Set the monthly rent on the items placed here (Furniture tab, Set rent) to see dues.":"Set the monthly rent and start month under Edit property to see the months covered.";return}
+  if(!i.set){el.textContent=i.mode==="item"?"Set the monthly rent on the items placed here (Furniture tab, Set rent) to see dues.":"Set the monthly rent and start date under Edit property to see the months covered.";return}
   if(i.mode==="item"){const left=r2(i.bal-amt);el.textContent=left>0?"After this payment "+money(left)+" will still be due.":left<0?"This leaves an advance of "+money(-left)+" (about "+Math.floor(-left/(i.rent||1))+" month of current rent).":"This clears all dues.";return}
   const prev=Math.floor(i.recv/u.rent),nw=Math.floor((i.recv+amt)/u.rent),cm=nw-prev,rem=i.recv+amt-nw*u.rent;
   el.textContent=cm>=1?"Covers "+cm+" month"+(cm>1?"s":"")+": "+fmtM(addM(u.start,prev))+(cm>1?" to "+fmtM(addM(u.start,nw-1)):"")+(rem>0?", plus "+money(rem)+" towards "+fmtM(addM(u.start,nw)):""):"Part payment: "+money(u.rent-rem)+" still left for "+fmtM(addM(u.start,prev));
@@ -2513,7 +2540,7 @@ function updHint(){
 function renderRent(u,i){
   const row=(l,v,c)=>h("div",{class:"ln"},h("span",{},l),h("span",{class:c||""},v));
   const pl=(n,w)=>n+" "+w+(n===1?"":"s"),rows=[],item=i.mode==="item";
-  if(!i.set)rows.push(h("div",{class:"empty"},item?"Rent is charged per item here. Set the monthly rent on each item placed at this property (Furniture tab, Set rent).":"Set the monthly rent and start month under Edit property to see dues and advance."));
+  if(!i.set)rows.push(h("div",{class:"empty"},item?"Rent is charged per item here. Set the monthly rent on each item placed at this property (Furniture tab, Set rent).":"Set the monthly rent and start date under Edit property to see dues and advance."));
   else{
     if(item){
       rows.push(row("Rent per month now ("+pl(i.items,"item")+")",money(i.rent)));
@@ -2777,7 +2804,7 @@ function syncAgr(){
   const ex=D.agreements.filter(a=>!a.receiptId&&a.status!=="closed"),key=JSON.stringify(ex.map(a=>[a.id,a.prop,a.owner]));
   if(key===agrKey)return;agrKey=key;
   const v=s.value;
-  s.replaceChildren(h("option",{value:""},"No agreement for this deal"),h("option",{value:"new"},"Save a new agreement with this receipt"),...ex.map(a=>h("option",{value:a.id},"Link existing: "+(a.prop||"").slice(0,38)+" ("+(a.owner||"owner")+")")));
+  s.replaceChildren(h("option",{value:""},"No reminder"),h("option",{value:"new"},"Yes, remind me before it ends"),...ex.map(a=>h("option",{value:a.id},"Already added: "+(a.prop||"").slice(0,38)+" ("+(a.owner||"owner")+")")));
   s.value=[...s.options].some(o=>o.value===v)?v:"";
 }
 function agrToggle(){
@@ -2948,12 +2975,67 @@ function buildDocx(d,lay){
     {name:"word/document.xml",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '+NS+"><w:body>"+(lay==="f6"?d.body:docBody(d,lay))+'<w:sectPr>'+(lay==="f6"?'<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>':'<w:pgSz w:w="11906" w:h="16838"/>')+'<w:pgMar w:top="1134" w:right="'+(lay==="f6"?1000:1134)+'" w:bottom="1134" w:left="'+(lay==="f6"?1000:1134)+'" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>'}
   ]);
 }
+
+function zipX(files,mime){const b=zipStore(files);return new Blob([b],{type:mime})}
+function xlsx(sheets){
+  const E=v=>String(v).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+  const col=n=>{let r="";n++;while(n>0){const m=(n-1)%26;r=String.fromCharCode(65+m)+r;n=Math.floor((n-1)/26)}return r};
+  const ser=iso=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(iso||"");return m?Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/864e5):null};
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const names=[];
+  const sx=sheets.map(sh=>{
+    const all=[sh.head].concat(sh.rows);
+    let x=H+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="16"/><cols>'+sh.head.map((h_,j)=>{const w=Math.min(48,Math.max(11,...all.slice(0,200).map(r=>String(r[j]==null?"":r[j]).length+2)));return '<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"/>'}).join("")+'</cols><sheetData>';
+    all.forEach((r,i)=>{x+='<row r="'+(i+1)+'">';r.forEach((v,j)=>{
+      const ref=col(j)+(i+1);
+      if(i===0){x+='<c r="'+ref+'" s="1" t="inlineStr"><is><t>'+E(v)+'</t></is></c>';return}
+      if(v===""||v==null)return;
+      if((sh.dates||[]).includes(j)){const d=ser(v);if(d){x+='<c r="'+ref+'" s="3"><v>'+d+'</v></c>';return}}
+      if(typeof v==="number"&&isFinite(v)){x+='<c r="'+ref+'" s="'+((sh.money||[]).includes(j)?2:0)+'"><v>'+v+'</v></c>';return}
+      x+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+E(v)+'</t></is></c>'});x+='</row>'});
+    return x+'</sheetData></worksheet>'});
+  const files=[
+    {name:"[Content_Types].xml",text:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+'</Types>'},
+    {name:"_rels/.rels",text:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:"xl/workbook.xml",text:H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map((sh,i)=>'<sheet name="'+E(sh.name.slice(0,31))+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets></workbook>'},
+    {name:"xl/_rels/workbook.xml.rels",text:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:"xl/styles.xml",text:H+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\-mmm\\-yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8D3A0"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>'}
+  ];
+  sx.forEach((t,i)=>files.push({name:"xl/worksheets/sheet"+(i+1)+".xml",text:t}));
+  return zipX(files,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+}
+function exportXlsx(scope){
+  const un=id=>id==="godown"?"Godown":((units.find(u=>u.id===id)||{}).name||"");
+  const byDate=(a,b)=>(a.date||"")<(b.date||"")?-1:(a.date||"")>(b.date||"")?1:0;
+  const sheets=[];
+  sheets.push({name:"Properties",head:["Property","Address","Tenant","Tenant phone","Owner","Owner phone","Rent type","Monthly rent","Rent starts","Total received","Outstanding"],dates:[8],money:[7,9,10],
+    rows:units.map(u=>{const i=info(u);return [u.name,u.address||"",u.tenantName||"",u.tenantPhone||"",u.ownerName||"",u.ownerPhone||"",(u.rentMode==="item")?"Per item":"Fixed",i.rent||0,u.startDate||(u.start?u.start+"-01":""),i.recv||0,Math.max(0,i.bal||0)]})});
+  sheets.push({name:"Items",head:["Item","Model","Quantity","Location","Rent per month","Electrical","Installed on"],dates:[6],money:[4],
+    rows:D.items.map(x=>[x.name||"",x.model||"",x.qty||1,un(x.unitId),Number(x.rent)||0,x.elec?"Yes":"No",x.installed||""])});
+  sheets.push({name:"Rent received",head:["Date","Property","Tenant","Amount","Mode","Note"],dates:[0],money:[3],
+    rows:D.payments.slice().sort(byDate).map(p=>{const u=units.find(x=>x.id===p.unitId)||{};return [p.date||"",u.name||"",u.tenantName||"",Number(p.amount)||0,p.mode||"",p.note||""]})});
+  sheets.push({name:"Maintenance",head:["Date","Property","Item","Work done","Cost"],dates:[0],money:[4],
+    rows:D.services.slice().sort(byDate).map(x=>[x.date||"",x.unitName||un(x.unitId),x.itemName||"",x.work||"",Number(x.cost)||0])});
+  sheets.push({name:"Item movements",head:["Date","Item","From","To","Note"],dates:[0],
+    rows:D.moves.slice().sort(byDate).map(m=>[m.date||"",m.itemName||"",m.fromName||un(m.from),m.toName||un(m.to),m.note||""])});
+  if(scope==="all"){
+    sheets.push({name:"Brokerage receipts",head:["Receipt no.","Date","Client","Phone","Property","Type","Deal value","Brokerage","GST rate %","Total","Received","Mode","Note"],dates:[1],money:[6,7,9,10],
+      rows:RC().slice().sort(byDate).map(r=>[r.no||"",r.date||"",r.client||"",r.phone||"",r.prop||"",r.kind||"",Number(r.dealValue)||0,Number(r.brokerage)||0,Number(r.gstRate)||0,Number(r.total)||0,Number(r.received)||0,r.mode||"",r.note||""])});
+    sheets.push({name:"Agreements",head:["Property","Owner","Owner phone","Client","Client phone","Starts","Months","Ends","Rent","Status"],dates:[5,7],money:[8],
+      rows:D.agreements.map(a=>[a.prop||"",a.owner||"",a.ownerPhone||"",a.party||"",a.partyPhone||"",a.start||"",agrMonths(a),agrEnd(a),Number(a.rent)||0,a.status==="closed"?"Closed":"Active"])});
+    sheets.push({name:"Other income and expenses",head:["Date","Type","Title","Category","Amount"],dates:[0],money:[4],
+      rows:D.bizbooks.slice().sort(byDate).map(b=>[b.date||"",KINDS[b.kind]||b.kind||"",b.title||"",b.cat||"",Number(b.amount)||0])});
+  }
+  const nm=(scope==="all"?"All-data-":"Furniture-rental-")+today()+".xlsx";
+  saveBlob(nm,xlsx(sheets));
+  status("Excel file saved: "+nm);
+}
 function saveBlob(name,blob){
   const u=URL.createObjectURL(blob),a=h("a",{href:u,download:name});
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
 }
 const safeName=s=>String(s).replace(/[^\p{L}\p{N} ._-]/gu,"-").replace(/\s+/g," ").trim();
-function renderRcpt(){
+function renderRcpt(){rcLayout="letter";
   const box=$("rcpt"),r=rcId?RC().find(x=>x.id===rcId):null;
   if(!r){box.hidden=true;if(rcBuilt){box.replaceChildren();rcBuilt=""}return}
   const P=PRO(),key=JSON.stringify([r,P,rcLayout,RC().length]);
@@ -2967,7 +3049,7 @@ function renderRcpt(){
     h("button",{class:"btn soft",type:"button",onclick:()=>{try{saveBlob(safeName("Receipt "+r.no.replace(/\//g,"-")+" "+r.client)+".docx",buildDocx(d,rcLayout))}catch(e){status("Could not make the Word file.",true)}}},"Download Word"),
     h("a",{class:"btn wa",href:"https://wa.me/"+(r.phone?r.phone.slice(1):"")+"?text="+encodeURIComponent(rcptText(r,bal,P)),target:"_blank",rel:"noopener"},ico("wa"),"Message only"),
     h("button",{class:"btn ghost",type:"button",onclick:()=>{rcId=null;render()}},"Close"));
-  box.replaceChildren(bar,lay,rcptPaper(d,rcLayout));
+  box.replaceChildren(bar,rcptPaper(d,rcLayout));
   box.scrollTop=0;
 }
 let cardStyle=(()=>{try{return localStorage.getItem("cardStyle")}catch(e){return null}})()||"teal",cBuilt="";
@@ -3357,12 +3439,12 @@ $("rcf").addEventListener("submit",async e=>{
   if(got>c.left+0.009){status("Amount received is more than the brokerage total ("+money(c.left)+" left).",true);return}
   const date=x.date.value||today(),fy=FYLBL(date);
   const seq=Math.max(0,...RC().filter(y=>y.fy===fy).map(y=>y.seq||0))+1;
-  const rec={fy,seq,no:(PRO().rcPrefix||"BR")+"/"+String(seq).padStart(2,"0")+"/"+(2000+Number(String(fy).slice(0,2))),date,client:x.client.value.trim(),phone:normPhone(x.phone.value),prop:x.prop.value.trim(),kind:x.kind.value,dealValue:Number(x.dealValue.value)||0,pct:Number(x.pct.value)||0,brokerage:c.b,gstRate:c.rate,total:c.total,received:got,mode:x.mode.value,ref:x.ref.value.trim(),desc:x.desc.value.trim(),owner:x.owner.value.trim(),sub:x.sub.value.trim(),qr:x.qr.value,rProj:x.rProj.value.trim(),rProjNo:x.rProjNo.value.trim(),rType:x.rType.value,rUse:x.rUse.value,rUnit:x.rUnit.value.trim(),rDate:x.rDate.value,note:x.note.value.trim(),dealId:follow?follow.dealId:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
+  const rec={fy,seq,no:(PRO().rcPrefix||"BR")+"/"+String(seq).padStart(2,"0")+"/"+(2000+Number(String(fy).slice(0,2))),date,client:x.client.value.trim(),phone:normPhone(x.phone.value),prop:x.prop.value.trim(),kind:x.kind.value,dealValue:Number(x.dealValue.value)||0,pct:Number(x.pct.value)||0,brokerage:c.b,gstRate:c.rate,total:c.total,received:got,mode:x.mode.value,ref:x.ref.value.trim(),desc:x.desc.value.trim(),owner:x.owner.value.trim(),ownerPhone:normPhone(x.ownerPhone.value),sub:x.sub.value.trim(),qr:x.qr.value,rProj:x.rProj.value.trim(),rProjNo:x.rProjNo.value.trim(),rType:x.rType.value,rUse:x.rUse.value,rUnit:x.rUnit.value.trim(),rDate:x.rDate.value,note:x.note.value.trim(),dealId:follow?follow.dealId:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
   let id=null;
   const ok=await run(async()=>{const r=await db.collection("receipts").add(rec);id=r.id});
   if(ok&&id){
     const ag=x.agr.value;
-    if(ag){const agd={owner:x.owner.value.trim()||"Owner",ownerPhone:normPhone(x.agOwnerPhone.value),party:rec.client,partyPhone:rec.phone,prop:rec.prop,start:x.agStart.value||date,months:Math.max(1,Math.round(Number(x.agMonths.value)||11)),rent:0,note:"",receiptId:id,rcNo:rec.no,dealId:rec.dealId,status:"active",created:Date.now()};
+    if(ag){const agd={owner:x.owner.value.trim()||"Owner",ownerPhone:normPhone(x.ownerPhone.value),party:rec.client,partyPhone:rec.phone,prop:rec.prop,start:x.agStart.value||date,months:Math.max(1,Math.round(Number(x.agMonths.value)||11)),rent:0,note:"",receiptId:id,rcNo:rec.no,dealId:rec.dealId,status:"active",created:Date.now()};
       const ok2=await run(async()=>{if(ag==="new")await db.collection("agreements").add(agd);else await db.doc("agreements/"+ag).update({receiptId:id,rcNo:rec.no,dealId:rec.dealId})});
       if(ok2)status("Agreement saved. You will be reminded 30 days before it ends.")}
     lastRec=Object.assign({id},rec);follow=null;rTouched=false;rgTouched=false;f.reset();agrToggle();x.date.value=today();setFollowBanner("");$("rcd").open=false;rcId=id;render()}
@@ -3374,6 +3456,29 @@ $("bef").addEventListener("submit",e=>{
   x.title.value="";x.cat.value="";x.amount.value="";
 });
 $("nA").addEventListener("click",()=>{mode="acc";render()});
+$("xlsFurn").addEventListener("click",()=>exportXlsx("furn"));
+/* ---- swipe left / right to change tab ---- */
+(function(){
+  let x0=0,y0=0,t0=0,on=false;
+  const blocked=el=>{if(!(el instanceof Element))return false;for(let e=el;e&&e!==document.body;e=e.parentElement){
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName))return true;
+    const cs=getComputedStyle(e);if((cs.overflowX==="auto"||cs.overflowX==="scroll")&&e.scrollWidth>e.clientWidth+2)return true}return false};
+  const anim=d=>requestAnimationFrame(()=>{const v=[...document.querySelectorAll("#dashView,#propView,#accView,#bizView")].find(x=>!x.hidden);if(!v)return;v.classList.remove("swL","swR");void v.offsetWidth;v.classList.add(d>0?"swL":"swR")});
+  function go(d){
+    if(edit)return;
+    if(mode==="prop"){const u=cur();if(u){const secs=["furn","rent","maint"].filter(k=>!(u.godown&&k==="rent")),i=secs.indexOf(sec)+d;if(i>=0&&i<secs.length){sec=secs[i];render();anim(d)}return}}
+    const seq=[["dash"],["prop"],["acc"],["biz","rec"],["biz","agr"],["biz","rep"]];
+    let i=mode==="dash"?0:mode==="prop"?1:mode==="acc"?2:mode==="biz"?({rec:3,agr:4,rep:5}[bsec]):undefined;
+    if(i==null)return;i+=d;if(i<0||i>=seq.length)return;
+    mode=seq[i][0];if(seq[i][1])bsec=seq[i][1];sel=null;window.scrollTo(0,0);render();anim(d);
+  }
+  document.addEventListener("touchstart",e=>{if(e.touches.length!==1){on=false;return}const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();on=!blocked(e.target)},{passive:true});
+  document.addEventListener("touchend",e=>{if(!on)return;on=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-t0>800)return;go(dx<0?1:-1)},{passive:true});
+  window.__swipe=go;
+  try{if(!localStorage.getItem("swipeTip")){localStorage.setItem("swipeTip","1");setTimeout(()=>{try{status("Tip: swipe left or right to switch tabs")}catch(e){}},2500)}}catch(e){}
+})();
+
 render();
 let started=false;
 /* ---- light / dark / auto (per device) ---- */
